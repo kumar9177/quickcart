@@ -1,378 +1,926 @@
-<!doctype html>
-<html lang="en-IN">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>QuickCart Compare</title>
-<meta name="theme-color" content="#14532d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="QuickCart">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<style>
-:root{color-scheme:light;--brand:#5b21b6;--go:#15803d;--soft:#f5f4f9;--line:#e8e6ef;--warn:#b45309;--nav:calc(62px + env(safe-area-inset-bottom))}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font:15px system-ui,sans-serif;margin:0 auto;max-width:640px;background:var(--soft);color:#1c1b22;padding-bottom:calc(var(--nav) + 84px)}
-[hidden]{display:none!important}
-header{position:sticky;top:0;z-index:2;background:linear-gradient(120deg,#4c1d95,#86198f 55%,#c2410c);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;border-radius:0 0 20px 20px}
-header b{font-size:20px;display:block}header small{opacity:.85}
-input,select,button,textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0;background:#fff;color:inherit}
-button{cursor:pointer}button:active{transform:scale(.97)}
-#q{width:100%;margin-top:10px;border:0;box-shadow:0 2px 8px #0003}
-main{padding:0 14px}h2{font-size:17px;margin:20px 0 10px}
-.banner{margin-top:14px;border-radius:18px;padding:14px;background:linear-gradient(120deg,#dcfce7,#fef9c3)}
-.banner b{display:block;font-size:18px}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.cat{border:0;background:none;padding:0;font-size:12px;line-height:1.2;text-align:center}
-.cat i{display:grid;place-items:center;aspect-ratio:1;border-radius:18px;font-style:normal;font-size:32px;margin-bottom:5px;border:2px solid transparent}
-.cat[aria-pressed=true] i{border-color:var(--brand)}.cat[aria-pressed=true]{font-weight:700}
-#items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prod{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 4px #0000000f}
-.pic{font-size:48px;text-align:center;border-radius:14px;padding:12px;background:var(--soft)}
-.name{font-weight:600;line-height:1.25}.sub{font-size:12px;opacity:.7}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:4px}
-.add{color:var(--go);border-color:var(--go);font-weight:700;padding:7px 10px}
-.step{display:flex;align-items:center;background:var(--go);color:#fff;border-radius:12px;font-weight:700}
-.step button{background:none;border:0;color:#fff;padding:7px 9px}
-.empty{grid-column:1/-1;text-align:center;background:#fff;border-radius:18px;padding:22px}
-#bar{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(var(--nav) + 10px);max-width:616px;margin:auto;background:var(--go);color:#fff;border:0;border-radius:16px;padding:14px;display:flex;justify-content:space-between;font-weight:600;box-shadow:0 4px 14px #0004}
-nav{position:fixed;z-index:3;left:0;right:0;bottom:0;max-width:640px;height:var(--nav);margin:auto;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:flex}
-nav button{flex:1;border:0;border-radius:0;font-size:12px;line-height:1.4;padding:6px;opacity:.55}
-nav button span{display:block;font-size:20px}nav button[aria-current=page]{opacity:1;color:var(--brand);font-weight:700}
-dialog{width:100%;max-width:640px;max-height:85vh;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:16px;color:inherit;background:#fff}
-dialog::backdrop{background:#0007}
-.close{float:right}
-.price{display:grid;grid-template-columns:1fr 84px 70px 56px;gap:6px;align-items:center;margin-top:8px}
-.price input{width:100%}.meta{font-size:12px;opacity:.75;grid-column:1/-1;margin-top:-4px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
-.best{border:2px solid var(--go);background:#f0fdf4}
-.fees{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fees label{font-size:12px}.fees input{width:100%}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.warn{color:var(--warn);font-size:13px}a{color:var(--brand)}
-textarea{width:100%;height:110px;font-size:12px}
-.tabs{display:flex;gap:16px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-.tabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#fff;font-size:12px;padding:0 0 6px;opacity:.8}
-.tabs span{display:block;font-size:22px}.tabs [aria-pressed=true]{border-color:#fde047;opacity:1;font-weight:700}
-.shop.in{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start;margin:0 -14px;padding-right:10px}
-#rail{background:#fff;padding:4px 0;border-radius:0 16px 16px 0}
-#rail button{display:block;width:100%;border:0;border-right:3px solid transparent;border-radius:0;background:none;font-size:11px;line-height:1.2;padding:8px 4px}
-#rail span{display:block;font-size:26px}#rail [aria-pressed=true]{border-color:var(--go);font-weight:700;background:#f0fdf4}
-.media{position:relative;margin-bottom:12px}
-.media .pic{display:block;width:100%;border:0}
-.media .act{position:absolute;right:6px;bottom:-12px}
-.act .add{background:#f0fdf4;box-shadow:0 2px 6px #0002;padding:6px 18px}
-.chip{align-self:flex-start;background:var(--soft);border-radius:6px;font-size:11px;padding:2px 6px}
-.cost b{font-size:16px}.cost s{opacity:.5;font-size:12px;margin-left:4px}
-.off{color:#1d4ed8;font-size:11px;font-weight:700}
-.link{background:none;border:0;padding:4px 0;text-align:left;color:var(--brand);font-size:12px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>QuickCart Compare — Personal Basket Comparator</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.left-0{left:0}.left-2{left:.5rem}.top-1\/2{top:50%}.z-10{z-index:10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mr-1{margin-right:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-full{width:100%}.min-w-\[140px\]{min-width:140px}.min-w-\[220px\]{min-width:220px}.min-w-\[230px\]{min-width:230px}.min-w-\[820px\]{min-width:820px}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-800\/80>:not([hidden])~:not([hidden]){border-color:rgba(30,41,59,.8)}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-amber-400\/30{border-color:rgba(251,191,36,.3)}.border-emerald-500\/30{border-color:rgba(16,185,129,.3)}.border-emerald-500\/60{border-color:rgba(16,185,129,.6)}.border-emerald-500\/70{border-color:rgba(16,185,129,.7)}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87/var(--tw-border-opacity,1))}.border-fuchsia-400\/30{border-color:rgba(232,121,249,.3)}.border-lime-400\/30{border-color:rgba(163,230,53,.3)}.border-orange-400\/30{border-color:rgba(251,146,60,.3)}.border-rose-700{--tw-border-opacity:1;border-color:rgb(190 18 60/var(--tw-border-opacity,1))}.border-rose-800\/60{border-color:rgba(159,18,57,.6)}.border-sky-400\/30{border-color:rgba(56,189,248,.3)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-slate-800\/60{border-color:rgba(30,41,59,.6)}.bg-amber-400\/15{background-color:rgba(251,191,36,.15)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-500\/15{background-color:rgba(16,185,129,.15)}.bg-emerald-950\/35{background-color:rgba(2,44,34,.35)}.bg-emerald-950\/60{background-color:rgba(2,44,34,.6)}.bg-emerald-950\/70{background-color:rgba(2,44,34,.7)}.bg-fuchsia-400\/15{background-color:rgba(232,121,249,.15)}.bg-lime-400\/15{background-color:rgba(163,230,53,.15)}.bg-orange-400\/15{background-color:rgba(251,146,60,.15)}.bg-rose-950\/60{background-color:rgba(76,5,25,.6)}.bg-rose-950\/70{background-color:rgba(76,5,25,.7)}.bg-sky-400\/15{background-color:rgba(56,189,248,.15)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/70{background-color:rgba(2,6,23,.7)}.bg-slate-950\/80{background-color:rgba(2,6,23,.8)}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pl-5{padding-left:1.25rem}.pr-1\.5{padding-right:.375rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-top{vertical-align:top}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-300\/90{color:rgba(110,231,183,.9)}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-fuchsia-300{--tw-text-opacity:1;color:rgb(240 171 252/var(--tw-text-opacity,1))}.text-lime-300{--tw-text-opacity:1;color:rgb(190 242 100/var(--tw-text-opacity,1))}.text-orange-300{--tw-text-opacity:1;color:rgb(253 186 116/var(--tw-text-opacity,1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-75{opacity:.75}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-emerald-500\/30{--tw-ring-color:rgba(16,185,129,.3)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.selection\:bg-emerald-500\/30 ::-moz-selection{background-color:rgba(16,185,129,.3)}.selection\:bg-emerald-500\/30 ::selection{background-color:rgba(16,185,129,.3)}.selection\:text-emerald-200 ::-moz-selection{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.selection\:text-emerald-200 ::selection{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.selection\:bg-emerald-500\/30::-moz-selection{background-color:rgba(16,185,129,.3)}.selection\:bg-emerald-500\/30::selection{background-color:rgba(16,185,129,.3)}.selection\:text-emerald-200::-moz-selection{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.selection\:text-emerald-200::selection{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.hover\:bg-rose-900\/70:hover{background-color:rgba(136,19,55,.7)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800\/35:hover{background-color:rgba(30,41,59,.35)}.hover\:text-slate-300:hover{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:opacity-100:hover{opacity:1}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129/var(--tw-ring-opacity,1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}}@media (min-width:1280px){.xl\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}</style>
+  <style>
+    /* Subtle scrollbar for wide comparison tables on mobile */
+    .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: #0f172a; border-radius: 9999px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.6; }
+  </style>
 </head>
-<body>
-<header>
-  <b>QuickCart Compare</b><small>One basket, compared across your apps</small>
-  <input id="q" type="search" placeholder="Search your items" aria-label="Search your items">
-  <div class="tabs" id="tabs"></div>
-</header>
-<main>
-  <section id="home">
-    <div class="banner" id="banner"></div>
-    <div id="catwrap"><h2>Shop by category</h2><div class="cats" id="cats"></div></div>
-    <h2 id="title">Your items</h2>
-    <div class="shop" id="shop"><div id="rail"></div><div id="items"></div></div>
-  </section>
-  <section id="compare" hidden><h2>Compare totals</h2><div id="result"></div></section>
-  <section id="settings" hidden>
-    <h2>Apps</h2><div class="row" id="apps"></div>
-    <h2>Fees, coupons and search links</h2><div id="fees"></div>
-    <h2>Import prices</h2>
-    <p class="sub">Paste price data. It adds to your basket and keeps everything else.</p>
-    <textarea id="pbox" placeholder='{"items":[{"name":"Toned milk","size":500,"unit":"ml","prices":{"zepto":{"p":28}}}]}'></textarea>
-    <button id="merge">Import prices</button>
-    <h2>Backup</h2>
-    <div class="row"><button id="exp">Show and copy backup</button><button id="imp">Restore from box</button></div>
-    <textarea id="box" placeholder="Backup text appears here"></textarea>
-  </section>
-</main>
-<button id="bar" data-tab="compare" hidden></button>
-<nav>
-  <button data-tab="home" aria-current="page"><span>🏠</span>Home</button>
-  <button data-new><span>➕</span>Add item</button>
-  <button data-tab="compare"><span>⚖️</span>Compare</button>
-  <button data-tab="settings"><span>⚙️</span>Settings</button>
-</nav>
-<dialog id="sheet"><button class="close" data-close>✕</button><div id="edit"></div></dialog>
-<dialog id="newitem"><button class="close" data-close>✕</button><h2>Add item</h2>
-  <form id="add" class="row">
-    <input id="name" placeholder="Item name" required style="flex:1 1 100%">
-    <select id="cat" aria-label="Category" style="flex:1 1 100%"></select>
-    <input id="size" type="number" step="any" min="0.01" placeholder="Pack size" required style="flex:1">
-    <select id="unit" aria-label="Unit"><option>g</option><option>kg</option><option selected>ml</option><option>l</option><option>pc</option></select>
-    <button class="add" style="flex:1 1 100%">Add to basket</button>
-  </form>
-</dialog>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Top Header -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-lg">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            ₹0 Local-First
+          </span>
+          <span class="text-xs text-slate-400">Saved in localStorage · No API keys</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          QuickCart Compare
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-3xl">
+          Personal instant-delivery basket &amp; landed-cost calculator. Prices are manually logged / cached locally because Blinkit, Zepto, Swiggy Instamart, BigBasket (BB Now), and Flipkart Minutes do not offer free public real-time pricing APIs.
+        </p>
+      </div>
 
-<script>
-const APPS = {
-  blinkit:['Blinkit','https://blinkit.com/s/?q={q}'],
-  zepto:['Zepto','https://www.zepto.com/search?query={q}'],
-  instamart:['Instamart','https://www.swiggy.com/instamart/search?query={q}'],
-  bbnow:['BB Now','https://www.bigbasket.com/ps/?q={q}'],
-  minutes:['Minutes','https://www.flipkart.com/search?q={q}&marketplace=HYPERLOCAL']
-};
-const FEES = [['delivery','Delivery ₹'],['freeAbove','Free delivery from ₹'],['handling','Handling / platform ₹'],['surge','Surge / rain ₹'],['small','Small-cart fee ₹'],['smallBelow','Small-cart if below ₹'],['coupon','Coupon ₹ off'],['couponMin','Coupon needs cart ₹']];
-const CATS = [
-  ['dairy','Dairy & Eggs','🥛','#e0f2fe',/milk|egg|curd|paneer|butter|cheese|ghee|dahi/i],
-  ['veg','Fruits & Veg','🥦','#dcfce7',/onion|potato|tomato|banana|apple|veg|fruit|lemon|chill?i$/i],
-  ['staples','Atta, Rice & Dal','🌾','#fef3c7',/atta|rice|dal|flour|sugar|salt|poha|rava/i],
-  ['masala','Oil & Masala','🫙','#ffedd5',/oil|masala|haldi|jeera|spice|pickle|sauce/i],
-  ['bakery','Bread & Bakery','🍞','#fae8ff',/bread|bun|cake|rusk/i],
-  ['snacks','Snacks','🍪','#fee2e2',/biscuit|chips|namkeen|noodle|maggi|chocolate/i],
-  ['drinks','Drinks','🥤','#e0e7ff',/tea|coffee|juice|cola|water|drink/i],
-  ['clean','Cleaning','🧽','#ccfbf1',/detergent|soap powder|dishwash|cleaner|harpic|surf/i],
-  ['care','Personal Care','🧴','#fce7f3',/shampoo|soap|paste|brush|cream|sanitary/i],
-  ['other','Other','🛒','#f1f5f9',null]
-];
-const catOf = it => CATS.find(c => c[0] === it.cat) || CATS.find(c => c[4] && c[4].test(it.name)) || CATS[CATS.length - 1];
-const KEY = 'quickcart.v1';
-const $ = id => document.getElementById(id);
-const num = v => Number.isFinite(+v) && +v > 0 ? +v : 0;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rs = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN');
+      <!-- Data & Backup Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnAddItem" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm transition cursor-pointer">
+          + Add Item
+        </button>
+        <button id="btnExport" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+          Export JSON
+        </button>
+        <label class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+          Import JSON
+          <input id="inputImport" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="btnReset" type="button" class="px-3 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-rose-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+          Reset Sample
+        </button>
+      </div>
+    </header>
 
-// Rebuilds state from untrusted JSON (storage or a pasted backup).
-function clean(d) {
-  d = d || {};
-  const s = {v:1, apps:{}, items:[]};
-  for (const [id, [, url]] of Object.entries(APPS)) {
-    const a = (d.apps || {})[id] || {};
-    s.apps[id] = {on: a.on !== false, url: /^https:\/\//.test(a.url) ? a.url : url};
-    FEES.forEach(([k]) => s.apps[id][k] = num(a[k]));
-  }
-  for (const it of Array.isArray(d.items) ? d.items : []) {
-    const item = {name:String(it.name || 'Item'), size:num(it.size), unit:['g','kg','ml','l','pc'].includes(it.unit) ? it.unit : 'pc', qty:it.qty === 0 ? 0 : num(it.qty) || 1, cat:CATS.some(c => c[0] === it.cat) ? it.cat : '', prices:{}};
-    for (const id in APPS) {
-      const p = (it.prices || {})[id];
-      if (p) item.prices[id] = {p:num(p.p), size:num(p.size), at:num(p.at)};
+    <!-- Status Banner / Toast -->
+    <div id="statusBanner" class="hidden rounded-xl border px-4 py-2.5 text-sm flex items-center justify-between gap-3">
+      <span id="statusText"></span>
+      <button id="btnDismissStatus" type="button" class="text-xs opacity-75 hover:opacity-100 cursor-pointer">Dismiss</button>
+    </div>
+
+    <!-- Platform Column Toggles & Quick-Add Presets -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Visible Platforms</h2>
+          <span class="text-xs text-slate-500">Toggle columns</span>
+        </div>
+        <div id="platformToggles" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick-Add Staples</h2>
+          <span class="text-xs text-slate-500">One-tap preset items</span>
+        </div>
+        <div id="presetButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- True Landed Cost Summary Cards -->
+    <section aria-label="Cart Landed Cost Summary" class="space-y-2.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-white">True Landed Cost by Platform</h2>
+        <p id="savingsSummary" class="text-xs sm:text-sm text-emerald-300 font-medium"></p>
+      </div>
+      <div id="summaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- Saved Basket / Staples Comparison Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+      <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Saved Basket &amp; Item Prices</h2>
+          <p class="text-xs text-slate-400">
+            Cheapest price per row is highlighted. Unit prices normalize to ₹/100g, ₹/100ml, or ₹/pc. Click the launch icon to open search.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="toggleUnitPrices" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500" />
+            Show normalized unit prices
+          </label>
+        </div>
+      </div>
+
+      <div class="table-scroll overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr id="basketHeadRow" class="bg-slate-950/70 border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-3 px-3.5 font-semibold sticky left-0 bg-slate-950 z-10 min-w-[230px]">Item &amp; Pack</th>
+              <th class="py-3 px-2.5 font-semibold w-20 text-center">Qty</th>
+            </tr>
+          </thead>
+          <tbody id="basketBody" class="divide-y divide-slate-800/80 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cart-Level Fees & Coupons Calculator -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+      <div class="p-4 border-b border-slate-800">
+        <h2 class="text-base sm:text-lg font-bold text-white">Cart-Level Fees, Thresholds &amp; Coupons</h2>
+        <p class="text-xs text-slate-400">
+          Item prices rarely tell the full story. Enter delivery, handling, surge/rain fees, free-delivery notes, and pass/coupon discounts per app.
+        </p>
+      </div>
+      <div id="feesGrid" class="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3.5"></div>
+    </section>
+
+    <!-- Add / Edit Item Modal -->
+    <div id="itemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 id="modalTitle" class="text-lg font-bold text-white">Add Basket Item</h3>
+          <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+        </div>
+
+        <form id="itemForm" class="space-y-3.5">
+          <input type="hidden" id="editItemId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Item Name *</label>
+              <input id="fieldName" type="text" required placeholder="e.g., Amul Taaza Milk" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Brand</label>
+              <input id="fieldBrand" type="text" placeholder="e.g., Amul" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Pack Value *</label>
+              <input id="fieldPackValue" type="number" step="any" min="0.01" required value="1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Unit</label>
+              <select id="fieldPackUnit" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="L">L (litres)</option>
+                <option value="ml">ml</option>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="pcs">pcs</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Basket Qty</label>
+              <input id="fieldQty" type="number" min="1" step="1" required value="1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Prices across platforms (₹, optional)</label>
+            <div id="modalPricesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-semibold text-slate-950 cursor-pointer">Save Item</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * QuickCart Compare — Local-First Instant Delivery Basket Comparator
+     * Persists items, platform visibility, and cart-level fees in localStorage.
+     */
+    const STORAGE_KEY = 'quickcart_compare_v1';
+
+    const PLATFORMS = [
+      {
+        id: 'blinkit',
+        name: 'Blinkit',
+        short: 'Blinkit',
+        accent: 'text-amber-300',
+        badge: 'bg-amber-400/15 text-amber-300 border-amber-400/30',
+        searchUrl: (q) => `https://blinkit.com/s/?q=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'zepto',
+        name: 'Zepto',
+        short: 'Zepto',
+        accent: 'text-fuchsia-300',
+        badge: 'bg-fuchsia-400/15 text-fuchsia-300 border-fuchsia-400/30',
+        searchUrl: (q) => `https://www.zepto.com/search?query=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'instamart',
+        name: 'Swiggy Instamart',
+        short: 'Instamart',
+        accent: 'text-orange-300',
+        badge: 'bg-orange-400/15 text-orange-300 border-orange-400/30',
+        searchUrl: (q) => `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'bigbasket',
+        name: 'BigBasket (BB Now)',
+        short: 'BB Now',
+        accent: 'text-lime-300',
+        badge: 'bg-lime-400/15 text-lime-300 border-lime-400/30',
+        searchUrl: (q) => `https://www.bigbasket.com/ps/?q=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'flipkart',
+        name: 'Flipkart Minutes',
+        short: 'FK Minutes',
+        accent: 'text-sky-300',
+        badge: 'bg-sky-400/15 text-sky-300 border-sky-400/30',
+        searchUrl: (q) => `https://www.flipkart.com/search?q=${encodeURIComponent(q)}`
+      }
+    ];
+
+    const PRESET_STAPLES = [
+      { name: 'Amul Taaza Milk', brand: 'Amul', packValue: 1, packUnit: 'L', qty: 1 },
+      { name: 'Fresh Curd', brand: 'Mother Dairy', packValue: 400, packUnit: 'g', qty: 1 },
+      { name: 'Brown Bread', brand: 'Britannia', packValue: 400, packUnit: 'g', qty: 1 },
+      { name: 'Farm Eggs', brand: 'Local', packValue: 6, packUnit: 'pcs', qty: 1 },
+      { name: 'Onions', brand: 'Fresh', packValue: 1, packUnit: 'kg', qty: 1 }
+    ];
+
+    function createSampleState() {
+      return {
+        visiblePlatforms: {
+          blinkit: true,
+          zepto: true,
+          instamart: true,
+          bigbasket: true,
+          flipkart: true
+        },
+        showUnitPrices: true,
+        items: [
+          {
+            id: 'item-1',
+            name: 'Amul Taaza Milk',
+            brand: 'Amul',
+            packValue: 1,
+            packUnit: 'L',
+            qty: 1,
+            prices: { blinkit: 56, zepto: 56, instamart: 57, bigbasket: 55, flipkart: 56 }
+          },
+          {
+            id: 'item-2',
+            name: 'Fresh Curd',
+            brand: 'Mother Dairy',
+            packValue: 400,
+            packUnit: 'g',
+            qty: 1,
+            prices: { blinkit: 35, zepto: 34, instamart: 36, bigbasket: 35, flipkart: null }
+          },
+          {
+            id: 'item-3',
+            name: 'Brown Bread',
+            brand: 'Britannia',
+            packValue: 400,
+            packUnit: 'g',
+            qty: 1,
+            prices: { blinkit: 50, zepto: 52, instamart: 48, bigbasket: 50, flipkart: 49 }
+          },
+          {
+            id: 'item-4',
+            name: 'Farm Eggs',
+            brand: 'Local',
+            packValue: 6,
+            packUnit: 'pcs',
+            qty: 1,
+            prices: { blinkit: 54, zepto: 50, instamart: 55, bigbasket: 52, flipkart: 51 }
+          },
+          {
+            id: 'item-5',
+            name: 'Onions',
+            brand: 'Fresh',
+            packValue: 1,
+            packUnit: 'kg',
+            qty: 1,
+            prices: { blinkit: 44, zepto: 42, instamart: 46, bigbasket: 39, flipkart: 43 }
+          }
+        ],
+        fees: {
+          blinkit: { delivery: 0, handling: 4, surge: 0, coupon: 0, thresholdNote: 'Free over ₹199' },
+          zepto: { delivery: 15, handling: 5, surge: 0, coupon: 10, thresholdNote: 'Free over ₹149 (Pass)' },
+          instamart: { delivery: 0, handling: 6, surge: 5, coupon: 0, thresholdNote: 'Free over ₹199' },
+          bigbasket: { delivery: 0, handling: 0, surge: 0, coupon: 5, thresholdNote: 'Free over ₹99' },
+          flipkart: { delivery: 0, handling: 3, surge: 0, coupon: 0, thresholdNote: 'Promo free delivery' }
+        }
+      };
     }
-    s.items.push(item);
-  }
-  return s;
-}
-let state;
-try { state = clean(JSON.parse(localStorage.getItem(KEY))); } catch { state = clean(); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { alert('Could not save. Copy a backup now.'); } };
 
-function unitPrice(price, size, unit) {
-  if (!price || !size) return '';
-  if (unit === 'pc') return rs(price / size) + '/pc';
-  const base = size * (unit === 'kg' || unit === 'l' ? 1000 : 1);
-  return rs(price / base * 100) + (unit === 'g' || unit === 'kg' ? '/100g' : '/100ml');
-}
-function landed(appId, items) {
-  const f = state.apps[appId];
-  const sub = items.reduce((t, i) => t + i.prices[appId].p * i.qty, 0);
-  const delivery = f.freeAbove && sub >= f.freeAbove ? 0 : f.delivery;
-  const fees = delivery + f.handling + f.surge + (sub < f.smallBelow ? f.small : 0);
-  const off = sub >= f.couponMin ? Math.min(f.coupon, sub) : 0;
-  return {sub, fees, off, total: sub + fees - off};
-}
-const has = (i, a) => i.prices[a] && i.prices[a].p > 0;
-
-// Cheapest way to split the basket over two apps, each with its own fees.
-function bestSplit(ids) {
-  const items = basket(), n = items.length, exact = n <= 12;
-  let best = null;
-  if (n < 2) return null;
-  for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++) {
-    const a = ids[x], b = ids[y];
-    if (!items.every(i => has(i, a) || has(i, b))) continue;
-    const greedy = items.reduce((m, i, k) => m | ((!has(i, a) || (has(i, b) && i.prices[b].p < i.prices[a].p)) ? 2 ** k : 0), 0);
-    for (let m = exact ? 0 : greedy; m <= (exact ? 2 ** n - 1 : greedy); m++) {
-      const A = [], B = [];
-      let ok = true;
-      items.forEach((i, k) => { const toB = Math.floor(m / 2 ** k) % 2; if (!has(i, toB ? b : a)) ok = false; (toB ? B : A).push(i); });
-      if (!ok || !A.length || !B.length) continue;
-      const total = landed(a, A).total + landed(b, B).total;
-      if (!best || total < best.total) best = {total, a, b, A, B, exact};
+    // Saved or imported data is rebuilt field by field before it reaches the page.
+    function cleanItems(list) {
+      const num = (v) => (Number.isFinite(+v) && +v > 0 ? +v : null);
+      return (Array.isArray(list) ? list : []).map((it, i) => ({
+        id: /^[\w-]+$/.test(it?.id) ? String(it.id) : `item-${Date.now()}-${i}`,
+        name: String(it?.name || 'Item'),
+        brand: String(it?.brand || ''),
+        packValue: num(it?.packValue) || 1,
+        packUnit: ['L', 'ml', 'kg', 'g', 'pcs'].includes(it?.packUnit) ? it.packUnit : 'pcs',
+        qty: Math.max(1, Math.round(num(it?.qty) || 1)),
+        prices: Object.fromEntries(PLATFORMS.map((p) => [p.id, num(it?.prices?.[p.id])]))
+      }));
     }
-  }
-  return best;
-}
-
-const basket = () => state.items.filter(i => i.qty > 0);
-const active = () => Object.keys(APPS).filter(id => state.apps[id].on);
-
-function renderResult() {
-  const items = basket(), el = $('result');
-  if (!items.length) { el.innerHTML = 'Your basket is empty. Tap ADD on an item.'; return; }
-  const rows = active().map(id => {
-    const priced = items.filter(i => has(i, id));
-    return {id, missing: items.length - priced.length, ...landed(id, priced)};
-  }).sort((a, b) => a.missing - b.missing || a.total - b.total);
-  let html = '', rank = 0;
-  for (const r of rows) {
-    if (r.missing) { html += `<div class="card">${APPS[r.id][0]}: <span class="warn">${r.missing} item(s) not priced, not ranked</span></div>`; continue; }
-    html += `<div class="card ${rank++ ? '' : 'best'}"><b>${APPS[r.id][0]}: ${rs(r.total)}</b><br>Items ${rs(r.sub)} + fees ${rs(r.fees)} − coupon ${rs(r.off)}</div>`;
-  }
-  const single = rows.find(r => !r.missing), split = bestSplit(active());
-  if (split && (!single || split.total < single.total)) {
-    const list = (id, l) => `${APPS[id][0]}: ${l.map(i => esc(i.name)).join(', ')}`;
-    html += `<div class="card"><b>Split over two orders: ${rs(split.total)}</b>${single ? ` (saves ${rs(single.total - split.total)})` : ''}<br>${list(split.a, split.A)}<br>${list(split.b, split.B)}${split.exact ? '' : '<br><span class="warn">Over 12 items: estimate only</span>'}</div>`;
-  }
-  const mixed = items.filter(i => Object.values(i.prices).some(p => p.p && p.size && p.size !== i.size)).map(i => esc(i.name));
-  if (mixed.length) html += `<p class="warn">Pack sizes differ for ${mixed.join(', ')}. Totals are not like-for-like; check the unit price.</p>`;
-  el.innerHTML = html;
-}
-
-function meta(item, id) {
-  const p = item.prices[id];
-  if (!p || !p.p) return '';
-  const old = Date.now() - p.at > 24 * 3600e3;
-  return unitPrice(p.p, p.size || item.size, item.unit) + (old ? ' · <span class="warn">over a day old</span>' : '');
-}
-let editing = null, filter = '';
-
-function cheapest(it) {
-  return active().filter(id => has(it, id)).sort((a, b) => it.prices[a].p - it.prices[b].p)[0];
-}
-function card(it, k) {
-  const cat = catOf(it), ids = active().filter(id => has(it, id));
-  const c = cheapest(it), low = c ? it.prices[c].p : 0;
-  const high = ids.length ? Math.max(...ids.map(id => it.prices[id].p)) : 0;
-  // A saving is only shown when the packs being compared are the same size.
-  const same = new Set(ids.map(id => it.prices[id].size || it.size)).size === 1;
-  const act = it.qty
-    ? `<div class="step"><button data-step="${k}" data-d="-1" aria-label="Less">−</button>${it.qty}<button data-step="${k}" data-d="1" aria-label="More">+</button></div>`
-    : `<button class="add" data-step="${k}" data-d="1">ADD</button>`;
-  return `<div class="prod">
-    <div class="media"><button class="pic" style="background:${cat[3]}" data-edit="${k}" aria-label="Prices for ${esc(it.name)}">${cat[2]}</button><div class="act">${act}</div></div>
-    <span class="chip">${it.size} ${it.unit}</span>
-    <div class="name">${esc(it.name)}</div>
-    <div class="cost">${c ? `<b>${rs(low)}</b>${same && high > low ? `<s>${rs(high)}</s>` : ''}` : '<span class="sub">No price yet</span>'}</div>
-    ${c && same && high > low ? `<div class="off">${rs(high - low)} less on ${APPS[c][0]}</div>` : c ? `<div class="sub">on ${APPS[c][0]}</div>` : ''}
-    <button class="link" data-edit="${k}">${ids.length ? `Compare ${ids.length} price(s)` : 'Add prices'} ›</button></div>`;
-}
-function renderHome() {
-  const inBasket = basket();
-  const full = active().filter(id => inBasket.length && inBasket.every(i => has(i, id)))
-    .map(id => [landed(id, inBasket).total, id]).sort((a, b) => a[0] - b[0]);
-  const gap = full.length > 1 ? full[full.length - 1][0] - full[0][0] : 0;
-  $('banner').innerHTML = !inBasket.length ? '<b>Start your basket</b>Pick a category or tap Add item.'
-    : gap > 0 ? `<b>Save ${rs(gap)} with ${APPS[full[0][1]][0]}</b>Compared with ${APPS[full[full.length - 1][1]][0]}, using your prices.`
-    : full.length > 1 ? '<b>Same total</b>Your fully priced apps cost the same.'
-    : '<b>Add more prices</b>Price every item on two apps to see your saving.';
-  const q = $('q').value.trim().toLowerCase();
-  const sel = q ? null : CATS.find(c => c[0] === filter);
-  const tab = (id, ico, label) => `<button data-cat="${id}" aria-pressed="${filter === id}"><span>${ico}</span>${label}</button>`;
-  $('tabs').innerHTML = tab('', '🏬', 'All') + CATS.map(c => tab(c[0], c[2], c[1].split(/[ ,]/)[0])).join('');
-  $('rail').innerHTML = CATS.map(c => tab(c[0], c[2], c[1])).join('');
-  $('rail').hidden = !sel;
-  $('shop').classList.toggle('in', !!sel);
-  $('banner').hidden = $('catwrap').hidden = !!(sel || q);
-  $('cats').innerHTML = CATS.map(([id, label, ico, bg]) => `<button class="cat" data-cat="${id}"><i style="background:${bg}">${ico}</i>${label}</button>`).join('');
-  $('title').textContent = q ? 'Search results' : sel ? sel[1] : 'Your items';
-  const cards = state.items.map((it, k) => (q ? it.name.toLowerCase().includes(q) : !sel || catOf(it) === sel) ? card(it, k) : '').join('');
-  $('items').innerHTML = cards || `<div class="empty">${q ? 'No matching item.' : 'Nothing here yet.'}<p><button class="add" data-new>Add item</button></p></div>`;
-  const count = inBasket.reduce((t, i) => t + i.qty, 0);
-  $('bar').innerHTML = `<span>🛒 ${count} in basket</span><span>${full.length ? `${APPS[full[0][1]][0]} ${rs(full[0][0])}` : 'Compare'} ›</span>`;
-  $('bar').hidden = !inBasket.length || $('home').hidden;
-}
-function show(tab) {
-  ['home','compare','settings'].forEach(t => $(t).hidden = t !== tab);
-  document.querySelectorAll('nav [data-tab]').forEach(b => b.toggleAttribute('aria-current', false));
-  document.querySelector(`nav [data-tab="${tab}"]`).setAttribute('aria-current', 'page');
-  $('q').hidden = $('tabs').hidden = tab !== 'home';
-  renderHome(); scrollTo(0, 0);
-}
-function renderEdit() {
-  const it = state.items[editing];
-  if (!it) return;
-  $('edit').innerHTML = `<h2>${esc(it.name)} (${it.size} ${it.unit})</h2><div class="sub">Price, then pack size if different</div>
-    ${active().map(id => { const p = it.prices[id] || {}; return `<div class="price"><span>${APPS[id][0]}</span>
-      <input type="number" inputmode="decimal" step="any" min="0" placeholder="₹" data-k="${editing}" data-app="${id}" data-f="p" value="${p.p || ''}" aria-label="${APPS[id][0]} price">
-      <input type="number" inputmode="decimal" step="any" min="0" placeholder="${it.size}" data-k="${editing}" data-app="${id}" data-f="size" value="${p.size || ''}" aria-label="${APPS[id][0]} pack size">
-      <a href="${esc(state.apps[id].url.replace('{q}', encodeURIComponent(it.name)))}" target="_blank" rel="noopener">Search</a>
-      <div class="meta" id="m-${editing}-${id}">${meta(it, id)}</div></div>`; }).join('')}
-    <p><button data-del="${editing}">Remove item</button></p>`;
-}
-function render() {
-  $('apps').innerHTML = Object.keys(APPS).map(id => `<label class="card" style="margin:0"><input type="checkbox" data-on="${id}" ${state.apps[id].on ? 'checked' : ''}> ${APPS[id][0]}</label>`).join('');
-  $('fees').innerHTML = active().map(id => `<div class="card"><b>${APPS[id][0]}</b><div class="fees">
-    ${FEES.map(([f, label]) => `<label>${label}<input type="number" min="0" step="any" data-fee="${id}" data-f="${f}" value="${state.apps[id][f] || ''}"></label>`).join('')}
-    </div><label>Search link ({q} = item)<input data-url="${id}" value="${esc(state.apps[id].url)}" style="width:100%"></label></div>`).join('');
-  renderHome(); renderResult();
-}
-
-// Typing updates only totals, so the keyboard never loses focus.
-document.addEventListener('input', e => {
-  const d = e.target.dataset, v = e.target.value;
-  if (e.target.id === 'q') return renderHome();
-  if (d.app) {
-    const it = state.items[d.k];
-    const p = it.prices[d.app] ||= {p:0, size:0, at:0};
-    p[d.f] = num(v);
-    if (d.f === 'p') p.at = Date.now();
-    $(`m-${d.k}-${d.app}`).innerHTML = meta(it, d.app);
-  } else if (d.fee) state.apps[d.fee][d.f] = num(v);
-  else return;
-  save(); renderHome(); renderResult();
-});
-document.addEventListener('change', e => {
-  const d = e.target.dataset;
-  if (d.on) state.apps[d.on].on = e.target.checked;
-  else if (d.url && /^https:\/\//.test(e.target.value)) state.apps[d.url].url = e.target.value;
-  else return;
-  save(); render();
-});
-document.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const d = b.dataset;
-  if (d.tab) show(d.tab);
-  else if ('new' in d) { $('cat').value = filter || ''; $('newitem').showModal(); }
-  else if (d.cat !== undefined) { filter = d.cat; $('q').value = ''; renderHome(); scrollTo(0, 0); }
-  else if ('close' in d) b.closest('dialog').close();
-  else if (d.edit) { editing = +d.edit; renderEdit(); $('sheet').showModal(); }
-  else if (d.step) { const it = state.items[d.step]; it.qty = Math.max(0, it.qty + +d.d); save(); render(); }
-  else if (d.del && confirm('Remove this item?')) { state.items.splice(+d.del, 1); $('sheet').close(); save(); render(); }
-});
-$('cat').innerHTML = '<option value="">Category: automatic</option>' + CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
-$('add').onsubmit = e => {
-  e.preventDefault();
-  const item = {name:$('name').value.trim(), size:num($('size').value), unit:$('unit').value, cat:$('cat').value, qty:1, prices:{}};
-  state.items.push(item);
-  if (filter) filter = catOf(item)[0];
-  save(); e.target.reset(); $('newitem').close(); $('q').value = ''; render(); show('home');
-};
-// Adds prices to matching items (same name, size, unit); leaves the rest alone.
-$('merge').onclick = () => {
-  try {
-    const d = JSON.parse($('pbox').value.replace(/^\s*```(json)?|```\s*$/g, ''));
-    let n = 0;
-    for (const inc of clean(d).items) {
-      let it = state.items.find(i => i.name.toLowerCase() === inc.name.toLowerCase() && i.size === inc.size && i.unit === inc.unit);
-      if (!it) state.items.push(it = {...inc, prices:{}});
-      for (const [id, p] of Object.entries(inc.prices)) if (p.p) { it.prices[id] = {...p, at: p.at || Date.now()}; n++; }
+    function cleanFees(fees, fallback) {
+      return Object.fromEntries(PLATFORMS.map((p) => {
+        const f = { ...fallback[p.id], ...(fees?.[p.id] || {}) };
+        return [p.id, {
+          ...Object.fromEntries(['delivery', 'handling', 'surge', 'coupon'].map((k) => [k, Math.max(0, +f[k] || 0)])),
+          thresholdNote: String(f.thresholdNote || '')
+        }];
+      }));
     }
-    save(); render(); alert(n + ' price(s) imported.');
-  } catch { alert('Could not read that price data.'); }
-};
-$('exp').onclick = async () => {
-  $('box').value = JSON.stringify(state);
-  $('box').select();
-  try { await navigator.clipboard.writeText($('box').value); alert('Copied. Paste it into a note or email to yourself.'); }
-  catch { alert('Copy the selected text by hand.'); }
-};
-$('imp').onclick = () => {
-  try {
-    const d = JSON.parse($('box').value);
-    if (!Array.isArray(d.items)) throw 0;
-    if (confirm('Replace current data with this backup?')) { state = clean(d); save(); render(); }
-  } catch { alert('That is not a QuickCart backup.'); }
-};
-render();
-if (!window.Capacitor && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
-navigator.storage?.persist?.();
-</script>
+    function migrateNewerDesign() {
+      const old = JSON.parse(localStorage.getItem('quickcart.v1'));
+      if (!old?.items?.length) return null;
+      const ids = { blinkit: 'blinkit', zepto: 'zepto', instamart: 'instamart', bigbasket: 'bbnow', flipkart: 'minutes' };
+      const sample = createSampleState();
+      const zero = Object.fromEntries(PLATFORMS.map((p) => [p.id, {}]));
+      return {
+        ...sample,
+        items: cleanItems(old.items.map((it) => ({
+          name: it.name, qty: it.qty, packValue: it.size,
+          packUnit: it.unit === 'l' ? 'L' : it.unit === 'pc' ? 'pcs' : it.unit,
+          prices: Object.fromEntries(Object.entries(ids).map(([a, b]) => [a, it.prices?.[b]?.p]))
+        }))),
+        fees: cleanFees(Object.fromEntries(Object.entries(ids).map(([a, b]) => [a, old.apps?.[b]])), zero)
+      };
+    }
+
+    let firstRun = false;
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const moved = migrateNewerDesign();
+          if (moved) return moved;
+          firstRun = true;
+          return createSampleState();
+        }
+        const parsed = JSON.parse(raw);
+        const sample = createSampleState();
+        return {
+          visiblePlatforms: { ...sample.visiblePlatforms, ...(parsed.visiblePlatforms || {}) },
+          showUnitPrices: parsed.showUnitPrices !== undefined ? Boolean(parsed.showUnitPrices) : true,
+          items: Array.isArray(parsed.items) ? cleanItems(parsed.items) : sample.items,
+          fees: cleanFees(parsed.fees, sample.fees)
+        };
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        return createSampleState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showStatus('Could not save to localStorage (storage quota or private mode).', 'error');
+      }
+    }
+
+    function showStatus(msg, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const text = document.getElementById('statusText');
+      banner.classList.remove('hidden', 'bg-emerald-950/70', 'border-emerald-700', 'text-emerald-200', 'bg-rose-950/70', 'border-rose-700', 'text-rose-200');
+      if (type === 'error') {
+        banner.classList.add('bg-rose-950/70', 'border-rose-700', 'text-rose-200');
+      } else {
+        banner.classList.add('bg-emerald-950/70', 'border-emerald-700', 'text-emerald-200');
+      }
+      text.textContent = msg;
+    }
+
+    function formatINR(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      return '₹' + Number(val).toFixed(val % 1 === 0 ? 0 : 2);
+    }
+
+    /**
+     * Normalizes unit price to ₹/100g, ₹/100ml, or ₹/pc.
+     */
+    function formatUnitPrice(price, packValue, packUnit) {
+      if (price === null || price === undefined || price <= 0 || !packValue || packValue <= 0) return null;
+      if (packUnit === 'kg') {
+        const per100g = price / (packValue * 10);
+        return `₹${per100g.toFixed(1)}/100g`;
+      }
+      if (packUnit === 'g') {
+        const per100g = price / (packValue / 100);
+        return `₹${per100g.toFixed(1)}/100g`;
+      }
+      if (packUnit === 'L') {
+        const per100ml = price / (packValue * 10);
+        return `₹${per100ml.toFixed(1)}/100ml`;
+      }
+      if (packUnit === 'ml') {
+        const per100ml = price / (packValue / 100);
+        return `₹${per100ml.toFixed(1)}/100ml`;
+      }
+      const perPc = price / packValue;
+      return `₹${perPc.toFixed(1)}/pc`;
+    }
+
+    function getActivePlatforms() {
+      return PLATFORMS.filter((p) => state.visiblePlatforms[p.id]);
+    }
+
+    function computeTotals() {
+      const totals = {};
+      for (const p of PLATFORMS) {
+        let itemsSubtotal = 0;
+        let pricedCount = 0;
+        for (const item of state.items) {
+          const price = item.prices?.[p.id];
+          if (typeof price === 'number' && !Number.isNaN(price) && price > 0) {
+            itemsSubtotal += price * Math.max(1, Number(item.qty) || 1);
+            pricedCount += 1;
+          }
+        }
+        const f = state.fees[p.id] || { delivery: 0, handling: 0, surge: 0, coupon: 0 };
+        const feesTotal = (Number(f.delivery) || 0) + (Number(f.handling) || 0) + (Number(f.surge) || 0);
+        const coupon = Number(f.coupon) || 0;
+        const landed = Math.max(0, itemsSubtotal + feesTotal - coupon);
+        totals[p.id] = { itemsSubtotal, feesTotal, coupon, landed, pricedCount };
+      }
+      return totals;
+    }
+
+    function render() {
+      const activePlatforms = getActivePlatforms();
+      const totals = computeTotals();
+
+      renderPlatformToggles();
+      renderPresets();
+      renderSummaryCards(activePlatforms, totals);
+      renderBasketTable(activePlatforms);
+      renderFeesGrid(activePlatforms);
+      document.getElementById('toggleUnitPrices').checked = state.showUnitPrices;
+    }
+
+    function renderPlatformToggles() {
+      const container = document.getElementById('platformToggles');
+      container.innerHTML = '';
+      for (const p of PLATFORMS) {
+        const active = Boolean(state.visiblePlatforms[p.id]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+          active ? p.badge : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+        }`;
+        btn.textContent = `${active ? '✓ ' : '+ '}${p.short}`;
+        btn.addEventListener('click', () => {
+          const activeCount = getActivePlatforms().length;
+          if (active && activeCount === 1) {
+            showStatus('Keep at least one platform column visible.', 'error');
+            return;
+          }
+          state.visiblePlatforms[p.id] = !active;
+          saveState();
+          render();
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presetButtons');
+      container.innerHTML = '';
+      for (const preset of PRESET_STAPLES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer';
+        btn.textContent = `+ ${preset.name} (${preset.packValue}${preset.packUnit})`;
+        btn.addEventListener('click', () => {
+          const newItem = {
+            id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: preset.name,
+            brand: preset.brand,
+            packValue: preset.packValue,
+            packUnit: preset.packUnit,
+            qty: preset.qty,
+            prices: {}
+          };
+          state.items.push(newItem);
+          saveState();
+          render();
+          showStatus(`Added ${preset.name} to your basket.`);
+        });
+        container.appendChild(btn);
+      }
+    }
+
+    function renderSummaryCards(activePlatforms, totals) {
+      const container = document.getElementById('summaryCards');
+      const summaryEl = document.getElementById('savingsSummary');
+      container.className = `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${Math.max(1, Math.min(5, activePlatforms.length))} gap-3`;
+      container.innerHTML = '';
+
+      const comparable = activePlatforms.filter((p) => state.items.length > 0 && totals[p.id].pricedCount === state.items.length);
+      let minLanded = Infinity;
+      let maxLanded = -Infinity;
+      let winnerId = null;
+
+      for (const p of comparable) {
+        const val = totals[p.id].landed;
+        if (val < minLanded) {
+          minLanded = val;
+          winnerId = p.id;
+        }
+        if (val > maxLanded) maxLanded = val;
+      }
+
+      if (comparable.length >= 2 && Number.isFinite(minLanded) && Number.isFinite(maxLanded) && maxLanded > minLanded) {
+        const winner = PLATFORMS.find((p) => p.id === winnerId);
+        const diff = maxLanded - minLanded;
+        summaryEl.textContent = `Cheapest: ${winner.name} (${formatINR(minLanded)}) · Save up to ${formatINR(diff)} vs highest`;
+      } else if (winnerId) {
+        const winner = PLATFORMS.find((p) => p.id === winnerId);
+        summaryEl.textContent = `Lowest logged total: ${winner.name} (${formatINR(minLanded)})`;
+      } else {
+        summaryEl.textContent = 'Price every item on an app to rank it';
+      }
+
+      for (const p of activePlatforms) {
+        const t = totals[p.id];
+        const isWinner = p.id === winnerId && comparable.length > 0;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-4 border transition ${
+          isWinner
+            ? 'bg-emerald-950/35 border-emerald-500/60 ring-1 ring-emerald-500/30'
+            : 'bg-slate-900 border-slate-800'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-semibold text-sm ${p.accent}">${p.name}</span>
+            ${isWinner ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950">WINNER</span>' : `<span class="text-[11px] ${t.pricedCount < state.items.length ? 'text-amber-300' : 'text-slate-500'}">${t.pricedCount}/${state.items.length} priced${t.pricedCount < state.items.length ? ' · not ranked' : ''}</span>`}
+          </div>
+          <div class="text-2xl font-extrabold text-white tracking-tight">${formatINR(t.landed)}</div>
+          <div class="mt-2 space-y-0.5 text-xs text-slate-400">
+            <div class="flex justify-between"><span>Items</span><span>${formatINR(t.itemsSubtotal)}</span></div>
+            <div class="flex justify-between"><span>Fees</span><span>+${formatINR(t.feesTotal)}</span></div>
+            <div class="flex justify-between text-emerald-300/90"><span>Coupon/Pass</span><span>-${formatINR(t.coupon)}</span></div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function renderBasketTable(activePlatforms) {
+      const headRow = document.getElementById('basketHeadRow');
+      headRow.innerHTML = `
+        <th class="py-3 px-3.5 font-semibold sticky left-0 bg-slate-950 z-10 min-w-[220px]">Item &amp; Pack</th>
+        <th class="py-3 px-2 font-semibold w-16 text-center">Qty</th>
+        ${activePlatforms.map((p) => `<th class="py-3 px-2.5 font-semibold min-w-[140px] ${p.accent}">${p.short}</th>`).join('')}
+        <th class="py-3 px-3 font-semibold w-20 text-right">Actions</th>
+      `;
+
+      const tbody = document.getElementById('basketBody');
+      tbody.innerHTML = '';
+
+      if (state.items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${activePlatforms.length + 3}" class="py-10 text-center text-slate-400">
+              Your basket is empty. Use <strong class="text-slate-200">+ Add Item</strong> or a <strong class="text-slate-200">Quick-Add Staple</strong> above.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      for (const item of state.items) {
+        const activePrices = activePlatforms
+          .map((p) => item.prices?.[p.id])
+          .filter((v) => typeof v === 'number' && !Number.isNaN(v) && v > 0);
+        const minPrice = activePrices.length ? Math.min(...activePrices) : null;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/35 transition';
+
+        const itemCell = `
+          <td class="py-2.5 px-3.5 sticky left-0 bg-slate-900 z-10 border-r border-slate-800/60">
+            <div class="font-semibold text-white leading-tight">${escapeHtml(item.name)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">
+              ${item.brand ? escapeHtml(item.brand) + ' · ' : ''}${item.packValue} ${escapeHtml(item.packUnit)}
+            </div>
+          </td>
+        `;
+
+        const qtyCell = `
+          <td class="py-2.5 px-2 text-center">
+            <input type="number" min="1" step="1" value="${item.qty}" data-item-id="${item.id}"
+              class="qty-input w-14 text-center rounded-lg bg-slate-950 border border-slate-700 px-1.5 py-1 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </td>
+        `;
+
+        const platformCells = activePlatforms.map((p) => {
+          const val = item.prices?.[p.id];
+          const hasPrice = typeof val === 'number' && !Number.isNaN(val) && val > 0;
+          const isCheapest = hasPrice && minPrice !== null && val === minPrice && activePrices.length > 1;
+          const unitText = state.showUnitPrices && hasPrice ? formatUnitPrice(val, item.packValue, item.packUnit) : null;
+          const query = `${item.brand ? item.brand + ' ' : ''}${item.name} ${item.packValue}${item.packUnit}`.trim();
+
+          return `
+            <td class="py-2.5 px-2.5 align-top">
+              <div class="flex items-center gap-1">
+                <div class="relative flex-1">
+                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-slate-500">₹</span>
+                  <input type="number" step="0.01" min="0" value="${hasPrice ? val : ''}" placeholder="—"
+                    data-item-id="${item.id}" data-platform="${p.id}"
+                    class="price-input w-full rounded-lg pl-5 pr-1.5 py-1 text-sm font-medium focus:outline-none transition ${
+                      isCheapest
+                        ? 'bg-emerald-950/60 border border-emerald-500/70 text-emerald-200'
+                        : 'bg-slate-950 border border-slate-700 text-white focus:border-emerald-500'
+                    }" />
+                </div>
+                <a href="${p.searchUrl(query)}" target="_blank" rel="noopener noreferrer" title="Search ${p.name}"
+                  class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 shrink-0">
+                  ↗
+                </a>
+              </div>
+              <div class="mt-1 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">${unitText || ''}</span>
+                ${isCheapest ? '<span class="text-emerald-400 font-semibold">Best</span>' : ''}
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        const actionsCell = `
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button type="button" data-edit-id="${item.id}" class="edit-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 mr-1 cursor-pointer">Edit</button>
+            <button type="button" data-del-id="${item.id}" class="del-btn px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-xs text-rose-200 cursor-pointer">×</button>
+          </td>
+        `;
+
+        tr.innerHTML = itemCell + qtyCell + platformCells + actionsCell;
+        tbody.appendChild(tr);
+      }
+
+      // Bind qty & price inputs
+      tbody.querySelectorAll('.qty-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const item = state.items.find((i) => i.id === e.target.dataset.itemId);
+          if (!item) return;
+          item.qty = Math.max(1, parseInt(e.target.value, 10) || 1);
+          saveState();
+          renderSummaryCards(getActivePlatforms(), computeTotals());
+        });
+      });
+
+      tbody.querySelectorAll('.price-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const item = state.items.find((i) => i.id === e.target.dataset.itemId);
+          const plat = e.target.dataset.platform;
+          if (!item || !plat) return;
+          const num = parseFloat(e.target.value);
+          item.prices[plat] = !Number.isNaN(num) && num > 0 ? num : null;
+          saveState();
+          setTimeout(() => {
+            const all = () => [...document.querySelectorAll('#basketBody :is(input, a, button)')];
+            const at = all().indexOf(document.activeElement);
+            render();
+            if (at >= 0) all()[at]?.focus();
+          });
+        });
+      });
+
+      tbody.querySelectorAll('.edit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.dataset.editId));
+      });
+
+      tbody.querySelectorAll('.del-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!confirm('Remove this item?')) return;
+          state.items = state.items.filter((i) => i.id !== btn.dataset.delId);
+          saveState();
+          render();
+          showStatus('Removed item from basket.');
+        });
+      });
+    }
+
+    function renderFeesGrid(activePlatforms) {
+      const grid = document.getElementById('feesGrid');
+      grid.innerHTML = '';
+
+      for (const p of activePlatforms) {
+        const f = state.fees[p.id] || { delivery: 0, handling: 0, surge: 0, coupon: 0, thresholdNote: '' };
+        const box = document.createElement('div');
+        box.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2.5';
+        box.innerHTML = `
+          <div class="font-semibold text-sm ${p.accent}">${p.name}</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1">
+              <span class="text-slate-400">Delivery (₹)</span>
+              <input type="number" min="0" step="1" value="${f.delivery}" data-fee-plat="${p.id}" data-fee-key="delivery"
+                class="fee-input w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">Handling (₹)</span>
+              <input type="number" min="0" step="1" value="${f.handling}" data-fee-plat="${p.id}" data-fee-key="handling"
+                class="fee-input w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">Surge/Rain (₹)</span>
+              <input type="number" min="0" step="1" value="${f.surge}" data-fee-plat="${p.id}" data-fee-key="surge"
+                class="fee-input w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-emerald-300">Coupon/Pass (-₹)</span>
+              <input type="number" min="0" step="1" value="${f.coupon}" data-fee-plat="${p.id}" data-fee-key="coupon"
+                class="fee-input w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-emerald-200" />
+            </label>
+          </div>
+          <label class="block space-y-1 text-xs">
+            <span class="text-slate-500">Free-delivery threshold note</span>
+            <input type="text" value="${escapeHtml(f.thresholdNote || '')}" data-fee-plat="${p.id}" data-fee-key="thresholdNote" placeholder="e.g., Free over ₹199"
+              class="fee-note-input w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-slate-300" />
+          </label>
+        `;
+        grid.appendChild(box);
+      }
+
+      grid.querySelectorAll('.fee-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const plat = e.target.dataset.feePlat;
+          const key = e.target.dataset.feeKey;
+          state.fees[plat][key] = Math.max(0, parseFloat(e.target.value) || 0);
+          saveState();
+          renderSummaryCards(getActivePlatforms(), computeTotals());
+        });
+      });
+
+      grid.querySelectorAll('.fee-note-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const plat = e.target.dataset.feePlat;
+          state.fees[plat].thresholdNote = e.target.value.trim();
+          saveState();
+        });
+      });
+    }
+
+    // Modal handling
+    function openModal(editId = null) {
+      const modal = document.getElementById('itemModal');
+      const title = document.getElementById('modalTitle');
+      const pricesGrid = document.getElementById('modalPricesGrid');
+      pricesGrid.innerHTML = '';
+
+      let existing = null;
+      if (editId) {
+        existing = state.items.find((i) => i.id === editId);
+      }
+
+      title.textContent = existing ? 'Edit Basket Item' : 'Add Basket Item';
+      document.getElementById('editItemId').value = existing ? existing.id : '';
+      document.getElementById('fieldName').value = existing ? existing.name : '';
+      document.getElementById('fieldBrand').value = existing ? existing.brand || '' : '';
+      document.getElementById('fieldPackValue').value = existing ? existing.packValue : 1;
+      document.getElementById('fieldPackUnit').value = existing ? existing.packUnit : 'L';
+      document.getElementById('fieldQty').value = existing ? existing.qty : 1;
+
+      for (const p of PLATFORMS) {
+        const val = existing?.prices?.[p.id] ?? '';
+        pricesGrid.innerHTML += `
+          <label class="block text-xs">
+            <span class="${p.accent} font-medium">${p.short}</span>
+            <input type="number" step="0.01" min="0" value="${val}" data-modal-plat="${p.id}" placeholder="₹"
+              class="modal-price mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-sm text-white" />
+          </label>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('fieldName').focus();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('itemModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Event listeners
+    document.getElementById('btnAddItem').addEventListener('click', () => openModal(null));
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    document.getElementById('btnDismissStatus').addEventListener('click', () => {
+      document.getElementById('statusBanner').classList.add('hidden');
+    });
+
+    document.getElementById('toggleUnitPrices').addEventListener('change', (e) => {
+      state.showUnitPrices = e.target.checked;
+      saveState();
+      renderBasketTable(getActivePlatforms());
+    });
+
+    document.getElementById('itemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('fieldName').value.trim();
+      if (!name) return;
+
+      const prices = {};
+      document.querySelectorAll('.modal-price').forEach((inp) => {
+        const plat = inp.dataset.modalPlat;
+        const num = parseFloat(inp.value);
+        prices[plat] = !Number.isNaN(num) && num > 0 ? num : null;
+      });
+
+      const payload = {
+        id: editId || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        name,
+        brand: document.getElementById('fieldBrand').value.trim(),
+        packValue: Math.max(0.01, parseFloat(document.getElementById('fieldPackValue').value) || 1),
+        packUnit: document.getElementById('fieldPackUnit').value,
+        qty: Math.max(1, parseInt(document.getElementById('fieldQty').value, 10) || 1),
+        prices
+      };
+
+      if (editId) {
+        const idx = state.items.findIndex((i) => i.id === editId);
+        if (idx !== -1) state.items[idx] = payload;
+        showStatus(`Updated ${name}.`);
+      } else {
+        state.items.push(payload);
+        showStatus(`Added ${name}.`);
+      }
+
+      saveState();
+      closeModal();
+      render();
+    });
+
+    // Export JSON
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quickcart-basket-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus('Exported basket JSON.');
+    });
+
+    // Import JSON
+    document.getElementById('inputImport').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.items)) throw new Error('Invalid format');
+          const sample = createSampleState();
+          state = {
+            visiblePlatforms: { ...sample.visiblePlatforms, ...(parsed.visiblePlatforms || {}) },
+            showUnitPrices: parsed.showUnitPrices !== undefined ? Boolean(parsed.showUnitPrices) : true,
+            items: cleanItems(parsed.items),
+            fees: cleanFees(parsed.fees, sample.fees)
+          };
+          saveState();
+          render();
+          showStatus(`Imported ${state.items.length} items.`);
+        } catch {
+          showStatus('Invalid JSON file. Could not import basket.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset sample data
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (!confirm('Replace your basket, prices and fees with made-up sample data?')) return;
+      state = createSampleState();
+      saveState();
+      render();
+      showStatus('Reset to sample staples and fees.');
+    });
+
+    // Initial render
+    render();
+    if (firstRun) showStatus('The prices and fees shown are made-up samples. Replace them with real ones.');
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) navigator.serviceWorker.register('sw.js');
+    navigator.storage?.persist?.();
+  </script>
 </body>
 </html>
