@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QuickCart Compare</title>
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QuickCart">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{color-scheme:light dark;--line:#8884;--accent:#15803d;--warn:#b45309}
+*{box-sizing:border-box}
+body{font:15px system-ui,sans-serif;margin:0 auto;max-width:640px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:20px 0 8px}
+input,select,button,textarea{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;min-width:0;background:transparent;color:inherit}
+select option{color:#000}
+button{cursor:pointer}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.price{display:grid;grid-template-columns:1fr 80px 70px 56px;gap:6px;align-items:center;margin-top:6px}
+.price input{width:100%}
+.meta{font-size:12px;opacity:.75;grid-column:1/-1;margin-top:-4px}
+.fees{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fees label{font-size:12px}.fees input{width:100%}
+.best{border:2px solid var(--accent)}
+.warn{color:var(--warn);font-size:13px}
+a{color:var(--accent)}
+textarea{width:100%;height:110px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>QuickCart Compare</h1>
+<div class="row" id="apps"></div>
+
+<h2>Basket</h2>
+<form id="add" class="row">
+  <input id="name" placeholder="Item, e.g. Amul Taaza milk" required style="flex:1 1 100%">
+  <input id="size" type="number" step="any" min="0" placeholder="Pack size" required style="width:110px">
+  <select id="unit"><option>g</option><option>kg</option><option selected>ml</option><option>l</option><option>pc</option></select>
+  <input id="qty" type="number" min="1" value="1" aria-label="Quantity" style="width:70px">
+  <button>Add</button>
+</form>
+<div class="row" id="presets" style="margin-top:6px"></div>
+<div id="items"></div>
+
+<h2>Result</h2>
+<div id="result"></div>
+
+<details><summary><h2 style="display:inline">Fees, coupons and search links</h2></summary><div id="fees"></div></details>
+
+<details><summary><h2 style="display:inline">Backup</h2></summary>
+  <p class="warn">Data lives only on this device. Uninstalling or clearing site data deletes it.</p>
+  <div class="row"><button id="exp">Show and copy backup</button><button id="imp">Restore from box</button></div>
+  <textarea id="box" placeholder="Backup text appears here. To restore, paste it here."></textarea>
+</details>
+
+<script>
+const APPS = {
+  blinkit:['Blinkit','https://blinkit.com/s/?q={q}'],
+  zepto:['Zepto','https://www.zepto.com/search?query={q}'],
+  instamart:['Instamart','https://www.swiggy.com/instamart/search?query={q}'],
+  bbnow:['BB Now','https://www.bigbasket.com/ps/?q={q}'],
+  minutes:['Minutes','https://www.flipkart.com/search?q={q}&marketplace=HYPERLOCAL']
+};
+const FEES = [['delivery','Delivery ₹'],['freeAbove','Free delivery from ₹'],['handling','Handling / platform ₹'],['surge','Surge / rain ₹'],['small','Small-cart fee ₹'],['smallBelow','Small-cart if below ₹'],['coupon','Coupon ₹ off'],['couponMin','Coupon needs cart ₹']];
+const PRESETS = [['Toned milk',500,'ml'],['Eggs',6,'pc'],['Atta',5,'kg'],['Curd',400,'g'],['Onion',1,'kg'],['Bread',400,'g']];
+const KEY = 'quickcart.v1';
+const $ = id => document.getElementById(id);
+const num = v => Number.isFinite(+v) && +v > 0 ? +v : 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN');
+
+// Rebuilds state from untrusted JSON (storage or a pasted backup).
+function clean(d) {
+  d = d || {};
+  const s = {v:1, apps:{}, items:[]};
+  for (const [id, [, url]] of Object.entries(APPS)) {
+    const a = (d.apps || {})[id] || {};
+    s.apps[id] = {on: a.on !== false, url: /^https:\/\//.test(a.url) ? a.url : url};
+    FEES.forEach(([k]) => s.apps[id][k] = num(a[k]));
+  }
+  for (const it of Array.isArray(d.items) ? d.items : []) {
+    const item = {name:String(it.name || 'Item'), size:num(it.size), unit:['g','kg','ml','l','pc'].includes(it.unit) ? it.unit : 'pc', qty:num(it.qty) || 1, prices:{}};
+    for (const id in APPS) {
+      const p = (it.prices || {})[id];
+      if (p) item.prices[id] = {p:num(p.p), size:num(p.size), at:num(p.at)};
+    }
+    s.items.push(item);
+  }
+  return s;
+}
+let state;
+try { state = clean(JSON.parse(localStorage.getItem(KEY))); } catch { state = clean(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { alert('Could not save. Copy a backup now.'); } };
+
+function unitPrice(price, size, unit) {
+  if (!price || !size) return '';
+  if (unit === 'pc') return rs(price / size) + '/pc';
+  const base = size * (unit === 'kg' || unit === 'l' ? 1000 : 1);
+  return rs(price / base * 100) + (unit === 'g' || unit === 'kg' ? '/100g' : '/100ml');
+}
+function landed(appId, items) {
+  const f = state.apps[appId];
+  const sub = items.reduce((t, i) => t + i.prices[appId].p * i.qty, 0);
+  const delivery = f.freeAbove && sub >= f.freeAbove ? 0 : f.delivery;
+  const fees = delivery + f.handling + f.surge + (sub < f.smallBelow ? f.small : 0);
+  const off = sub >= f.couponMin ? Math.min(f.coupon, sub) : 0;
+  return {sub, fees, off, total: sub + fees - off};
+}
+const has = (i, a) => i.prices[a] && i.prices[a].p > 0;
+
+// Cheapest way to split the basket over two apps, each with its own fees.
+function bestSplit(ids) {
+  const items = state.items, n = items.length, exact = n <= 12;
+  let best = null;
+  if (n < 2) return null;
+  for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++) {
+    const a = ids[x], b = ids[y];
+    if (!items.every(i => has(i, a) || has(i, b))) continue;
+    const greedy = items.reduce((m, i, k) => m | ((!has(i, a) || (has(i, b) && i.prices[b].p < i.prices[a].p)) ? 2 ** k : 0), 0);
+    for (let m = exact ? 0 : greedy; m <= (exact ? 2 ** n - 1 : greedy); m++) {
+      const A = [], B = [];
+      let ok = true;
+      items.forEach((i, k) => { const toB = Math.floor(m / 2 ** k) % 2; if (!has(i, toB ? b : a)) ok = false; (toB ? B : A).push(i); });
+      if (!ok || !A.length || !B.length) continue;
+      const total = landed(a, A).total + landed(b, B).total;
+      if (!best || total < best.total) best = {total, a, b, A, B, exact};
+    }
+  }
+  return best;
+}
+
+const active = () => Object.keys(APPS).filter(id => state.apps[id].on);
+
+function renderResult() {
+  const items = state.items, el = $('result');
+  if (!items.length) { el.innerHTML = 'Add an item to start.'; return; }
+  const rows = active().map(id => {
+    const priced = items.filter(i => has(i, id));
+    return {id, missing: items.length - priced.length, ...landed(id, priced)};
+  }).sort((a, b) => a.missing - b.missing || a.total - b.total);
+  let html = '', rank = 0;
+  for (const r of rows) {
+    if (r.missing) { html += `<div class="card">${APPS[r.id][0]}: <span class="warn">${r.missing} item(s) not priced, not ranked</span></div>`; continue; }
+    html += `<div class="card ${rank++ ? '' : 'best'}"><b>${APPS[r.id][0]}: ${rs(r.total)}</b><br>Items ${rs(r.sub)} + fees ${rs(r.fees)} − coupon ${rs(r.off)}</div>`;
+  }
+  const single = rows.find(r => !r.missing), split = bestSplit(active());
+  if (split && (!single || split.total < single.total)) {
+    const list = (id, l) => `${APPS[id][0]}: ${l.map(i => esc(i.name)).join(', ')}`;
+    html += `<div class="card"><b>Split over two orders: ${rs(split.total)}</b>${single ? ` (saves ${rs(single.total - split.total)})` : ''}<br>${list(split.a, split.A)}<br>${list(split.b, split.B)}${split.exact ? '' : '<br><span class="warn">Over 12 items: estimate only</span>'}</div>`;
+  }
+  const mixed = items.filter(i => Object.values(i.prices).some(p => p.p && p.size && p.size !== i.size)).map(i => esc(i.name));
+  if (mixed.length) html += `<p class="warn">Pack sizes differ for ${mixed.join(', ')}. Totals are not like-for-like; check the unit price.</p>`;
+  el.innerHTML = html;
+}
+
+function meta(item, id) {
+  const p = item.prices[id];
+  if (!p || !p.p) return '';
+  const old = Date.now() - p.at > 24 * 3600e3;
+  return unitPrice(p.p, p.size || item.size, item.unit) + (old ? ' · <span class="warn">over a day old</span>' : '');
+}
+
+function render() {
+  $('apps').innerHTML = Object.keys(APPS).map(id => `<label class="card" style="margin:0"><input type="checkbox" data-on="${id}" ${state.apps[id].on ? 'checked' : ''}> ${APPS[id][0]}</label>`).join('');
+  $('items').innerHTML = state.items.map((it, k) => `<div class="card">
+    <div class="row"><b style="flex:1">${esc(it.name)} (${it.size} ${it.unit})</b>
+      <input type="number" min="1" data-qty="${k}" value="${it.qty}" aria-label="Quantity" style="width:64px">
+      <button data-del="${k}" aria-label="Delete ${esc(it.name)}">✕</button></div>
+    ${active().map(id => { const p = it.prices[id] || {}; return `<div class="price">
+      <span>${APPS[id][0]}</span>
+      <input type="number" inputmode="decimal" step="any" min="0" placeholder="₹" data-k="${k}" data-app="${id}" data-f="p" value="${p.p || ''}" aria-label="${APPS[id][0]} price">
+      <input type="number" inputmode="decimal" step="any" min="0" placeholder="${it.size}" data-k="${k}" data-app="${id}" data-f="size" value="${p.size || ''}" aria-label="${APPS[id][0]} pack size">
+      <a href="${esc(state.apps[id].url.replace('{q}', encodeURIComponent(it.name)))}" target="_blank" rel="noopener">Search</a>
+      <div class="meta" id="m-${k}-${id}">${meta(it, id)}</div></div>`; }).join('')}
+  </div>`).join('');
+  $('fees').innerHTML = active().map(id => `<div class="card"><b>${APPS[id][0]}</b><div class="fees">
+    ${FEES.map(([f, label]) => `<label>${label}<input type="number" min="0" step="any" data-fee="${id}" data-f="${f}" value="${state.apps[id][f] || ''}"></label>`).join('')}
+    </div><label>Search link ({q} = item)<input data-url="${id}" value="${esc(state.apps[id].url)}" style="width:100%"></label></div>`).join('');
+  renderResult();
+}
+
+// Typing updates only totals, so the keyboard never loses focus.
+document.addEventListener('input', e => {
+  const d = e.target.dataset, v = e.target.value;
+  if (d.app) {
+    const it = state.items[d.k];
+    const p = it.prices[d.app] ||= {p:0, size:0, at:0};
+    p[d.f] = num(v);
+    if (d.f === 'p') p.at = Date.now();
+    $(`m-${d.k}-${d.app}`).innerHTML = meta(it, d.app);
+  } else if (d.fee) state.apps[d.fee][d.f] = num(v);
+  else if (d.qty) state.items[d.qty].qty = num(v) || 1;
+  else return;
+  save(); renderResult();
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.on) state.apps[d.on].on = e.target.checked;
+  else if (d.url && /^https:\/\//.test(e.target.value)) state.apps[d.url].url = e.target.value;
+  else return;
+  save(); render();
+});
+function addItem(name, size, unit, qty) {
+  state.items.push({name, size:num(size), unit, qty:num(qty) || 1, prices:{}});
+  save(); render();
+}
+$('add').onsubmit = e => { e.preventDefault(); addItem($('name').value.trim(), $('size').value, $('unit').value, $('qty').value); e.target.reset(); };
+$('items').onclick = e => {
+  const k = e.target.dataset.del;
+  if (k !== undefined && confirm('Delete this item?')) { state.items.splice(k, 1); save(); render(); }
+};
+PRESETS.forEach(([n, s, u]) => {
+  const b = document.createElement('button');
+  b.textContent = '+ ' + n; b.onclick = () => addItem(n, s, u, 1);
+  $('presets').append(b);
+});
+$('exp').onclick = async () => {
+  $('box').value = JSON.stringify(state);
+  $('box').select();
+  try { await navigator.clipboard.writeText($('box').value); alert('Copied. Paste it into a note or email to yourself.'); }
+  catch { alert('Copy the selected text by hand.'); }
+};
+$('imp').onclick = () => {
+  try {
+    const d = JSON.parse($('box').value);
+    if (!Array.isArray(d.items)) throw 0;
+    if (confirm('Replace current data with this backup?')) { state = clean(d); save(); render(); }
+  } catch { alert('That is not a QuickCart backup.'); }
+};
+render();
+if (!window.Capacitor && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
