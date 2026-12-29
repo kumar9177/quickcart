@@ -10,35 +10,41 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
-:root{color-scheme:light;--brand:#5b21b6;--go:#15803d;--soft:#f4f3f8;--line:#e6e4ee;--warn:#b45309}
-*{box-sizing:border-box}
-body{font:15px system-ui,sans-serif;margin:0 auto;max-width:640px;background:var(--soft);color:#1c1b22;padding-bottom:96px}
-header{position:sticky;top:0;z-index:2;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 12px;border-radius:0 0 18px 18px}
-header .top{display:flex;justify-content:space-between;align-items:center}header b{font-size:19px}
-header button{background:transparent;color:#fff;border-color:#fff6}
-input,select,button,textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:10px;min-width:0;background:#fff;color:inherit}
-button{cursor:pointer}
-#q{width:100%;margin-top:10px;border:0}
-main{padding:0 12px}h2{font-size:16px;margin:18px 0 8px}
-.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.tile{flex:0 0 78px;text-align:center;font-size:12px;padding:8px 4px;background:#fff}
-.tile span{display:block;font-size:30px}
+:root{color-scheme:light;--brand:#5b21b6;--go:#15803d;--soft:#f5f4f9;--line:#e8e6ef;--warn:#b45309;--nav:calc(62px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font:15px system-ui,sans-serif;margin:0 auto;max-width:640px;background:var(--soft);color:#1c1b22;padding-bottom:calc(var(--nav) + 84px)}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,#4c1d95,#6d28d9);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;border-radius:0 0 20px 20px}
+header b{font-size:20px;display:block}header small{opacity:.85}
+input,select,button,textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0;background:#fff;color:inherit}
+button{cursor:pointer}button:active{transform:scale(.97)}
+#q{width:100%;margin-top:10px;border:0;box-shadow:0 2px 8px #0003}
+main{padding:0 14px}h2{font-size:17px;margin:20px 0 10px}
+.banner{margin-top:14px;border-radius:18px;padding:14px;background:linear-gradient(120deg,#dcfce7,#fef9c3)}
+.banner b{display:block;font-size:18px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat{border:0;background:none;padding:0;font-size:12px;line-height:1.2;text-align:center}
+.cat i{display:grid;place-items:center;aspect-ratio:1;border-radius:18px;font-style:normal;font-size:32px;margin-bottom:5px;border:2px solid transparent}
+.cat[aria-pressed=true] i{border-color:var(--brand)}.cat[aria-pressed=true]{font-weight:700}
 #items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.prod{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px}
-.pic{font-size:44px;text-align:center;background:var(--soft);border-radius:12px;padding:10px}
+.prod{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 4px #0000000f}
+.pic{font-size:48px;text-align:center;border-radius:14px;padding:12px;background:var(--soft)}
 .name{font-weight:600;line-height:1.25}.sub{font-size:12px;opacity:.7}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:4px}
-.add{color:var(--go);border-color:var(--go);font-weight:700;padding:6px 10px}
-.step{display:flex;align-items:center;background:var(--go);color:#fff;border-radius:10px}
-.step button{background:none;border:0;color:#fff;padding:6px 10px}
-#bar{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:616px;margin:auto;background:var(--go);color:#fff;border:0;border-radius:14px;padding:14px;display:flex;justify-content:space-between;font-weight:600}
-#bar[hidden]{display:none}
-dialog{width:100%;max-width:640px;max-height:85vh;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;padding:14px;color:inherit;background:#fff}
+.add{color:var(--go);border-color:var(--go);font-weight:700;padding:7px 10px}
+.step{display:flex;align-items:center;background:var(--go);color:#fff;border-radius:12px;font-weight:700}
+.step button{background:none;border:0;color:#fff;padding:7px 9px}
+.empty{grid-column:1/-1;text-align:center;background:#fff;border-radius:18px;padding:22px}
+#bar{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(var(--nav) + 10px);max-width:616px;margin:auto;background:var(--go);color:#fff;border:0;border-radius:16px;padding:14px;display:flex;justify-content:space-between;font-weight:600;box-shadow:0 4px 14px #0004}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;max-width:640px;height:var(--nav);margin:auto;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:flex}
+nav button{flex:1;border:0;border-radius:0;font-size:12px;line-height:1.4;padding:6px;opacity:.55}
+nav button span{display:block;font-size:20px}nav button[aria-current=page]{opacity:1;color:var(--brand);font-weight:700}
+dialog{width:100%;max-width:640px;max-height:85vh;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:16px;color:inherit;background:#fff}
 dialog::backdrop{background:#0007}
 .close{float:right}
 .price{display:grid;grid-template-columns:1fr 84px 70px 56px;gap:6px;align-items:center;margin-top:8px}
 .price input{width:100%}.meta{font-size:12px;opacity:.75;grid-column:1/-1;margin-top:-4px}
-.card{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
 .best{border:2px solid var(--go);background:#f0fdf4}
 .fees{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fees label{font-size:12px}.fees input{width:100%}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -48,33 +54,44 @@ textarea{width:100%;height:110px;font-size:12px}
 </head>
 <body>
 <header>
-  <div class="top"><b>QuickCart Compare</b><button data-open="settings">⚙ Settings</button></div>
-  <input id="q" type="search" placeholder="Search your basket" aria-label="Search your basket">
+  <b>QuickCart Compare</b><small>One basket, compared across your apps</small>
+  <input id="q" type="search" placeholder="Search your items" aria-label="Search your items">
 </header>
 <main>
-  <h2>Quick add</h2><div class="scroll" id="presets"></div>
-  <h2>Your basket</h2><div id="items"></div>
-  <h2>Add your own</h2>
+  <section id="home">
+    <div class="banner" id="banner"></div>
+    <h2>Shop by category</h2><div class="cats" id="cats"></div>
+    <h2 id="title">Your items</h2><div id="items"></div>
+  </section>
+  <section id="compare" hidden><h2>Compare totals</h2><div id="result"></div></section>
+  <section id="settings" hidden>
+    <h2>Apps</h2><div class="row" id="apps"></div>
+    <h2>Fees, coupons and search links</h2><div id="fees"></div>
+    <h2>Import prices</h2>
+    <p class="sub">Paste price data. It adds to your basket and keeps everything else.</p>
+    <textarea id="pbox" placeholder='{"items":[{"name":"Toned milk","size":500,"unit":"ml","prices":{"zepto":{"p":28}}}]}'></textarea>
+    <button id="merge">Import prices</button>
+    <h2>Backup</h2>
+    <div class="row"><button id="exp">Show and copy backup</button><button id="imp">Restore from box</button></div>
+    <textarea id="box" placeholder="Backup text appears here"></textarea>
+  </section>
+</main>
+<button id="bar" data-tab="compare" hidden></button>
+<nav>
+  <button data-tab="home" aria-current="page"><span>🏠</span>Home</button>
+  <button data-new><span>➕</span>Add item</button>
+  <button data-tab="compare"><span>⚖️</span>Compare</button>
+  <button data-tab="settings"><span>⚙️</span>Settings</button>
+</nav>
+<dialog id="sheet"><button class="close" data-close>✕</button><div id="edit"></div></dialog>
+<dialog id="newitem"><button class="close" data-close>✕</button><h2>Add item</h2>
   <form id="add" class="row">
     <input id="name" placeholder="Item name" required style="flex:1 1 100%">
-    <input id="size" type="number" step="any" min="0" placeholder="Pack size" required style="width:110px">
-    <select id="unit"><option>g</option><option>kg</option><option selected>ml</option><option>l</option><option>pc</option></select>
-    <button class="add">Add item</button>
+    <select id="cat" aria-label="Category" style="flex:1 1 100%"></select>
+    <input id="size" type="number" step="any" min="0.01" placeholder="Pack size" required style="flex:1">
+    <select id="unit" aria-label="Unit"><option>g</option><option>kg</option><option selected>ml</option><option>l</option><option>pc</option></select>
+    <button class="add" style="flex:1 1 100%">Add to basket</button>
   </form>
-</main>
-<button id="bar" data-open="compare" hidden></button>
-<dialog id="sheet"><button class="close" data-close>✕</button><div id="edit"></div></dialog>
-<dialog id="compare"><button class="close" data-close>✕</button><h2>Compare totals</h2><div id="result"></div></dialog>
-<dialog id="settings"><button class="close" data-close>✕</button>
-  <h2>Apps</h2><div class="row" id="apps"></div>
-  <h2>Fees, coupons and search links</h2><div id="fees"></div>
-  <h2>Import prices</h2>
-  <p class="sub">Paste price data here. It adds to your basket and keeps everything else.</p>
-  <textarea id="pbox" placeholder='{"items":[{"name":"Toned milk","size":500,"unit":"ml","prices":{"zepto":{"p":28}}}]}'></textarea>
-  <button id="merge">Import prices</button>
-  <h2>Backup</h2>
-  <div class="row"><button id="exp">Show and copy backup</button><button id="imp">Restore from box</button></div>
-  <textarea id="box" placeholder="Backup text appears here"></textarea>
 </dialog>
 
 <script>
@@ -86,7 +103,19 @@ const APPS = {
   minutes:['Minutes','https://www.flipkart.com/search?q={q}&marketplace=HYPERLOCAL']
 };
 const FEES = [['delivery','Delivery ₹'],['freeAbove','Free delivery from ₹'],['handling','Handling / platform ₹'],['surge','Surge / rain ₹'],['small','Small-cart fee ₹'],['smallBelow','Small-cart if below ₹'],['coupon','Coupon ₹ off'],['couponMin','Coupon needs cart ₹']];
-const PRESETS = [['Toned milk',500,'ml'],['Eggs',6,'pc'],['Atta',5,'kg'],['Curd',400,'g'],['Onion',1,'kg'],['Bread',400,'g']];
+const CATS = [
+  ['dairy','Dairy & Eggs','🥛','#e0f2fe',/milk|egg|curd|paneer|butter|cheese|ghee|dahi/i],
+  ['veg','Fruits & Veg','🥦','#dcfce7',/onion|potato|tomato|banana|apple|veg|fruit|lemon|chill?i$/i],
+  ['staples','Atta, Rice & Dal','🌾','#fef3c7',/atta|rice|dal|flour|sugar|salt|poha|rava/i],
+  ['masala','Oil & Masala','🫙','#ffedd5',/oil|masala|haldi|jeera|spice|pickle|sauce/i],
+  ['bakery','Bread & Bakery','🍞','#fae8ff',/bread|bun|cake|rusk/i],
+  ['snacks','Snacks','🍪','#fee2e2',/biscuit|chips|namkeen|noodle|maggi|chocolate/i],
+  ['drinks','Drinks','🥤','#e0e7ff',/tea|coffee|juice|cola|water|drink/i],
+  ['clean','Cleaning','🧽','#ccfbf1',/detergent|soap powder|dishwash|cleaner|harpic|surf/i],
+  ['care','Personal Care','🧴','#fce7f3',/shampoo|soap|paste|brush|cream|sanitary/i],
+  ['other','Other','🛒','#f1f5f9',null]
+];
+const catOf = it => CATS.find(c => c[0] === it.cat) || CATS.find(c => c[4] && c[4].test(it.name)) || CATS[CATS.length - 1];
 const KEY = 'quickcart.v1';
 const $ = id => document.getElementById(id);
 const num = v => Number.isFinite(+v) && +v > 0 ? +v : 0;
@@ -103,7 +132,7 @@ function clean(d) {
     FEES.forEach(([k]) => s.apps[id][k] = num(a[k]));
   }
   for (const it of Array.isArray(d.items) ? d.items : []) {
-    const item = {name:String(it.name || 'Item'), size:num(it.size), unit:['g','kg','ml','l','pc'].includes(it.unit) ? it.unit : 'pc', qty:num(it.qty) || 1, prices:{}};
+    const item = {name:String(it.name || 'Item'), size:num(it.size), unit:['g','kg','ml','l','pc'].includes(it.unit) ? it.unit : 'pc', qty:num(it.qty) || 1, cat:CATS.some(c => c[0] === it.cat) ? it.cat : '', prices:{}};
     for (const id in APPS) {
       const p = (it.prices || {})[id];
       if (p) item.prices[id] = {p:num(p.p), size:num(p.size), at:num(p.at)};
@@ -183,29 +212,46 @@ function meta(item, id) {
   const old = Date.now() - p.at > 24 * 3600e3;
   return unitPrice(p.p, p.size || item.size, item.unit) + (old ? ' · <span class="warn">over a day old</span>' : '');
 }
-const ICONS = [['milk','🥛'],['egg','🥚'],['atta','🌾'],['curd','🥣'],['onion','🧅'],['bread','🍞'],['rice','🍚'],['oil','🫗']];
-const icon = n => (ICONS.find(([w]) => n.toLowerCase().includes(w)) || [0, '🛒'])[1];
-let editing = null;
+let editing = null, filter = '';
 
 function cheapest(it) {
   return active().filter(id => has(it, id)).sort((a, b) => it.prices[a].p - it.prices[b].p)[0];
 }
-function renderCards() {
+function renderHome() {
+  const full = active().filter(id => state.items.length && state.items.every(i => has(i, id)))
+    .map(id => [landed(id, state.items).total, id]).sort((a, b) => a[0] - b[0]);
+  const gap = full.length > 1 ? full[full.length - 1][0] - full[0][0] : 0;
+  $('banner').innerHTML = !state.items.length ? '<b>Start your basket</b>Pick a category or tap Add item.'
+    : gap > 0 ? `<b>Save ${rs(gap)} with ${APPS[full[0][1]][0]}</b>Compared with ${APPS[full[full.length - 1][1]][0]}, using your prices.`
+    : full.length > 1 ? '<b>Same total</b>Your fully priced apps cost the same.'
+    : '<b>Add more prices</b>Price every item on two apps to see your saving.';
+  $('cats').innerHTML = CATS.map(([id, label, ico, bg]) => {
+    const n = state.items.filter(i => catOf(i)[0] === id).length;
+    return `<button class="cat" data-cat="${id}" aria-pressed="${filter === id}"><i style="background:${bg}">${ico}</i>${label}${n ? ` (${n})` : ''}</button>`;
+  }).join('');
   const q = $('q').value.trim().toLowerCase();
+  const sel = CATS.find(c => c[0] === filter);
+  $('title').textContent = q ? 'Search results' : sel ? sel[1] : 'Your items';
   const cards = state.items.map((it, k) => {
-    if (q && !it.name.toLowerCase().includes(q)) return '';
+    const cat = catOf(it);
+    if (q ? !it.name.toLowerCase().includes(q) : sel && cat !== sel) return '';
     const c = cheapest(it);
-    return `<div class="prod"><div class="pic">${icon(it.name)}</div>
+    return `<div class="prod"><div class="pic" style="background:${cat[3]}">${cat[2]}</div>
       <div class="name">${esc(it.name)}</div><div class="sub">${it.size} ${it.unit}</div>
       <div class="sub">${c ? `<b>${rs(it.prices[c].p)}</b> on ${APPS[c][0]}` : 'No price yet'}</div>
       <div class="foot"><button class="add" data-edit="${k}">Prices</button>
       <div class="step"><button data-step="${k}" data-d="-1" aria-label="Less">−</button>${it.qty}<button data-step="${k}" data-d="1" aria-label="More">+</button></div></div></div>`;
   }).join('');
-  $('items').innerHTML = cards || '<div class="sub">Nothing here yet.</div>';
-  const full = active().filter(id => state.items.every(i => has(i, id)))
-    .map(id => [landed(id, state.items).total, id]).sort((a, b) => a[0] - b[0])[0];
-  $('bar').hidden = !state.items.length;
-  $('bar').innerHTML = `<span>${state.items.length} item(s)</span><span>${full ? `${APPS[full[1]][0]} ${rs(full[0])}` : 'Compare'} ›</span>`;
+  $('items').innerHTML = cards || `<div class="empty">${q ? 'No matching item.' : 'Nothing here yet.'}<p><button class="add" data-new>Add item</button></p></div>`;
+  $('bar').innerHTML = `<span>${state.items.length} item(s)</span><span>${full.length ? `${APPS[full[0][1]][0]} ${rs(full[0][0])}` : 'Compare'} ›</span>`;
+  $('bar').hidden = !state.items.length || $('home').hidden;
+}
+function show(tab) {
+  ['home','compare','settings'].forEach(t => $(t).hidden = t !== tab);
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.toggleAttribute('aria-current', false));
+  document.querySelector(`nav [data-tab="${tab}"]`).setAttribute('aria-current', 'page');
+  $('q').hidden = tab !== 'home';
+  renderHome(); scrollTo(0, 0);
 }
 function renderEdit() {
   const it = state.items[editing];
@@ -223,13 +269,13 @@ function render() {
   $('fees').innerHTML = active().map(id => `<div class="card"><b>${APPS[id][0]}</b><div class="fees">
     ${FEES.map(([f, label]) => `<label>${label}<input type="number" min="0" step="any" data-fee="${id}" data-f="${f}" value="${state.apps[id][f] || ''}"></label>`).join('')}
     </div><label>Search link ({q} = item)<input data-url="${id}" value="${esc(state.apps[id].url)}" style="width:100%"></label></div>`).join('');
-  renderCards(); renderResult();
+  renderHome(); renderResult();
 }
 
 // Typing updates only totals, so the keyboard never loses focus.
 document.addEventListener('input', e => {
   const d = e.target.dataset, v = e.target.value;
-  if (e.target.id === 'q') return renderCards();
+  if (e.target.id === 'q') return renderHome();
   if (d.app) {
     const it = state.items[d.k];
     const p = it.prices[d.app] ||= {p:0, size:0, at:0};
@@ -238,7 +284,7 @@ document.addEventListener('input', e => {
     $(`m-${d.k}-${d.app}`).innerHTML = meta(it, d.app);
   } else if (d.fee) state.apps[d.fee][d.f] = num(v);
   else return;
-  save(); renderCards(); renderResult();
+  save(); renderHome(); renderResult();
 });
 document.addEventListener('change', e => {
   const d = e.target.dataset;
@@ -251,22 +297,22 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
-  if (d.open) $(d.open).showModal();
+  if (d.tab) show(d.tab);
+  else if ('new' in d) { $('cat').value = filter || ''; $('newitem').showModal(); }
+  else if (d.cat) { filter = filter === d.cat ? '' : d.cat; $('q').value = ''; renderHome(); }
   else if ('close' in d) b.closest('dialog').close();
   else if (d.edit) { editing = +d.edit; renderEdit(); $('sheet').showModal(); }
   else if (d.step) { const it = state.items[d.step]; it.qty = Math.max(1, it.qty + +d.d); save(); render(); }
   else if (d.del && confirm('Remove this item?')) { state.items.splice(+d.del, 1); $('sheet').close(); save(); render(); }
 });
-function addItem(name, size, unit) {
-  state.items.push({name, size:num(size), unit, qty:1, prices:{}});
-  save(); render();
-}
-$('add').onsubmit = e => { e.preventDefault(); addItem($('name').value.trim(), $('size').value, $('unit').value); e.target.reset(); };
-PRESETS.forEach(([n, s, u]) => {
-  const b = document.createElement('button');
-  b.className = 'tile'; b.innerHTML = `<span>${icon(n)}</span>${n}`; b.onclick = () => addItem(n, s, u);
-  $('presets').append(b);
-});
+$('cat').innerHTML = '<option value="">Category: automatic</option>' + CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
+$('add').onsubmit = e => {
+  e.preventDefault();
+  const item = {name:$('name').value.trim(), size:num($('size').value), unit:$('unit').value, cat:$('cat').value, qty:1, prices:{}};
+  state.items.push(item);
+  if (filter) filter = catOf(item)[0];
+  save(); e.target.reset(); $('newitem').close(); $('q').value = ''; render(); show('home');
+};
 // Adds prices to matching items (same name, size, unit); leaves the rest alone.
 $('merge').onclick = () => {
   try {
