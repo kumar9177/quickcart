@@ -14,7 +14,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font:15px system-ui,sans-serif;margin:0 auto;max-width:640px;background:var(--soft);color:#1c1b22;padding-bottom:calc(var(--nav) + 84px)}
 [hidden]{display:none!important}
-header{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,#4c1d95,#6d28d9);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;border-radius:0 0 20px 20px}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(120deg,#4c1d95,#86198f 55%,#c2410c);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;border-radius:0 0 20px 20px}
 header b{font-size:20px;display:block}header small{opacity:.85}
 input,select,button,textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0;background:#fff;color:inherit}
 button{cursor:pointer}button:active{transform:scale(.97)}
@@ -50,18 +50,35 @@ dialog::backdrop{background:#0007}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .warn{color:var(--warn);font-size:13px}a{color:var(--brand)}
 textarea{width:100%;height:110px;font-size:12px}
+.tabs{display:flex;gap:16px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#fff;font-size:12px;padding:0 0 6px;opacity:.8}
+.tabs span{display:block;font-size:22px}.tabs [aria-pressed=true]{border-color:#fde047;opacity:1;font-weight:700}
+.shop.in{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:start;margin:0 -14px;padding-right:10px}
+#rail{background:#fff;padding:4px 0;border-radius:0 16px 16px 0}
+#rail button{display:block;width:100%;border:0;border-right:3px solid transparent;border-radius:0;background:none;font-size:11px;line-height:1.2;padding:8px 4px}
+#rail span{display:block;font-size:26px}#rail [aria-pressed=true]{border-color:var(--go);font-weight:700;background:#f0fdf4}
+.media{position:relative;margin-bottom:12px}
+.media .pic{display:block;width:100%;border:0}
+.media .act{position:absolute;right:6px;bottom:-12px}
+.act .add{background:#f0fdf4;box-shadow:0 2px 6px #0002;padding:6px 18px}
+.chip{align-self:flex-start;background:var(--soft);border-radius:6px;font-size:11px;padding:2px 6px}
+.cost b{font-size:16px}.cost s{opacity:.5;font-size:12px;margin-left:4px}
+.off{color:#1d4ed8;font-size:11px;font-weight:700}
+.link{background:none;border:0;padding:4px 0;text-align:left;color:var(--brand);font-size:12px}
 </style>
 </head>
 <body>
 <header>
   <b>QuickCart Compare</b><small>One basket, compared across your apps</small>
   <input id="q" type="search" placeholder="Search your items" aria-label="Search your items">
+  <div class="tabs" id="tabs"></div>
 </header>
 <main>
   <section id="home">
     <div class="banner" id="banner"></div>
-    <h2>Shop by category</h2><div class="cats" id="cats"></div>
-    <h2 id="title">Your items</h2><div id="items"></div>
+    <div id="catwrap"><h2>Shop by category</h2><div class="cats" id="cats"></div></div>
+    <h2 id="title">Your items</h2>
+    <div class="shop" id="shop"><div id="rail"></div><div id="items"></div></div>
   </section>
   <section id="compare" hidden><h2>Compare totals</h2><div id="result"></div></section>
   <section id="settings" hidden>
@@ -132,7 +149,7 @@ function clean(d) {
     FEES.forEach(([k]) => s.apps[id][k] = num(a[k]));
   }
   for (const it of Array.isArray(d.items) ? d.items : []) {
-    const item = {name:String(it.name || 'Item'), size:num(it.size), unit:['g','kg','ml','l','pc'].includes(it.unit) ? it.unit : 'pc', qty:num(it.qty) || 1, cat:CATS.some(c => c[0] === it.cat) ? it.cat : '', prices:{}};
+    const item = {name:String(it.name || 'Item'), size:num(it.size), unit:['g','kg','ml','l','pc'].includes(it.unit) ? it.unit : 'pc', qty:it.qty === 0 ? 0 : num(it.qty) || 1, cat:CATS.some(c => c[0] === it.cat) ? it.cat : '', prices:{}};
     for (const id in APPS) {
       const p = (it.prices || {})[id];
       if (p) item.prices[id] = {p:num(p.p), size:num(p.size), at:num(p.at)};
@@ -163,7 +180,7 @@ const has = (i, a) => i.prices[a] && i.prices[a].p > 0;
 
 // Cheapest way to split the basket over two apps, each with its own fees.
 function bestSplit(ids) {
-  const items = state.items, n = items.length, exact = n <= 12;
+  const items = basket(), n = items.length, exact = n <= 12;
   let best = null;
   if (n < 2) return null;
   for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++) {
@@ -182,11 +199,12 @@ function bestSplit(ids) {
   return best;
 }
 
+const basket = () => state.items.filter(i => i.qty > 0);
 const active = () => Object.keys(APPS).filter(id => state.apps[id].on);
 
 function renderResult() {
-  const items = state.items, el = $('result');
-  if (!items.length) { el.innerHTML = 'Add an item to start.'; return; }
+  const items = basket(), el = $('result');
+  if (!items.length) { el.innerHTML = 'Your basket is empty. Tap ADD on an item.'; return; }
   const rows = active().map(id => {
     const priced = items.filter(i => has(i, id));
     return {id, missing: items.length - priced.length, ...landed(id, priced)};
@@ -217,40 +235,53 @@ let editing = null, filter = '';
 function cheapest(it) {
   return active().filter(id => has(it, id)).sort((a, b) => it.prices[a].p - it.prices[b].p)[0];
 }
+function card(it, k) {
+  const cat = catOf(it), ids = active().filter(id => has(it, id));
+  const c = cheapest(it), low = c ? it.prices[c].p : 0;
+  const high = ids.length ? Math.max(...ids.map(id => it.prices[id].p)) : 0;
+  // A saving is only shown when the packs being compared are the same size.
+  const same = new Set(ids.map(id => it.prices[id].size || it.size)).size === 1;
+  const act = it.qty
+    ? `<div class="step"><button data-step="${k}" data-d="-1" aria-label="Less">−</button>${it.qty}<button data-step="${k}" data-d="1" aria-label="More">+</button></div>`
+    : `<button class="add" data-step="${k}" data-d="1">ADD</button>`;
+  return `<div class="prod">
+    <div class="media"><button class="pic" style="background:${cat[3]}" data-edit="${k}" aria-label="Prices for ${esc(it.name)}">${cat[2]}</button><div class="act">${act}</div></div>
+    <span class="chip">${it.size} ${it.unit}</span>
+    <div class="name">${esc(it.name)}</div>
+    <div class="cost">${c ? `<b>${rs(low)}</b>${same && high > low ? `<s>${rs(high)}</s>` : ''}` : '<span class="sub">No price yet</span>'}</div>
+    ${c && same && high > low ? `<div class="off">${rs(high - low)} less on ${APPS[c][0]}</div>` : c ? `<div class="sub">on ${APPS[c][0]}</div>` : ''}
+    <button class="link" data-edit="${k}">${ids.length ? `Compare ${ids.length} price(s)` : 'Add prices'} ›</button></div>`;
+}
 function renderHome() {
-  const full = active().filter(id => state.items.length && state.items.every(i => has(i, id)))
-    .map(id => [landed(id, state.items).total, id]).sort((a, b) => a[0] - b[0]);
+  const inBasket = basket();
+  const full = active().filter(id => inBasket.length && inBasket.every(i => has(i, id)))
+    .map(id => [landed(id, inBasket).total, id]).sort((a, b) => a[0] - b[0]);
   const gap = full.length > 1 ? full[full.length - 1][0] - full[0][0] : 0;
-  $('banner').innerHTML = !state.items.length ? '<b>Start your basket</b>Pick a category or tap Add item.'
+  $('banner').innerHTML = !inBasket.length ? '<b>Start your basket</b>Pick a category or tap Add item.'
     : gap > 0 ? `<b>Save ${rs(gap)} with ${APPS[full[0][1]][0]}</b>Compared with ${APPS[full[full.length - 1][1]][0]}, using your prices.`
     : full.length > 1 ? '<b>Same total</b>Your fully priced apps cost the same.'
     : '<b>Add more prices</b>Price every item on two apps to see your saving.';
-  $('cats').innerHTML = CATS.map(([id, label, ico, bg]) => {
-    const n = state.items.filter(i => catOf(i)[0] === id).length;
-    return `<button class="cat" data-cat="${id}" aria-pressed="${filter === id}"><i style="background:${bg}">${ico}</i>${label}${n ? ` (${n})` : ''}</button>`;
-  }).join('');
   const q = $('q').value.trim().toLowerCase();
-  const sel = CATS.find(c => c[0] === filter);
+  const sel = q ? null : CATS.find(c => c[0] === filter);
+  const tab = (id, ico, label) => `<button data-cat="${id}" aria-pressed="${filter === id}"><span>${ico}</span>${label}</button>`;
+  $('tabs').innerHTML = tab('', '🏬', 'All') + CATS.map(c => tab(c[0], c[2], c[1].split(/[ ,]/)[0])).join('');
+  $('rail').innerHTML = CATS.map(c => tab(c[0], c[2], c[1])).join('');
+  $('rail').hidden = !sel;
+  $('shop').classList.toggle('in', !!sel);
+  $('banner').hidden = $('catwrap').hidden = !!(sel || q);
+  $('cats').innerHTML = CATS.map(([id, label, ico, bg]) => `<button class="cat" data-cat="${id}"><i style="background:${bg}">${ico}</i>${label}</button>`).join('');
   $('title').textContent = q ? 'Search results' : sel ? sel[1] : 'Your items';
-  const cards = state.items.map((it, k) => {
-    const cat = catOf(it);
-    if (q ? !it.name.toLowerCase().includes(q) : sel && cat !== sel) return '';
-    const c = cheapest(it);
-    return `<div class="prod"><div class="pic" style="background:${cat[3]}">${cat[2]}</div>
-      <div class="name">${esc(it.name)}</div><div class="sub">${it.size} ${it.unit}</div>
-      <div class="sub">${c ? `<b>${rs(it.prices[c].p)}</b> on ${APPS[c][0]}` : 'No price yet'}</div>
-      <div class="foot"><button class="add" data-edit="${k}">Prices</button>
-      <div class="step"><button data-step="${k}" data-d="-1" aria-label="Less">−</button>${it.qty}<button data-step="${k}" data-d="1" aria-label="More">+</button></div></div></div>`;
-  }).join('');
+  const cards = state.items.map((it, k) => (q ? it.name.toLowerCase().includes(q) : !sel || catOf(it) === sel) ? card(it, k) : '').join('');
   $('items').innerHTML = cards || `<div class="empty">${q ? 'No matching item.' : 'Nothing here yet.'}<p><button class="add" data-new>Add item</button></p></div>`;
-  $('bar').innerHTML = `<span>${state.items.length} item(s)</span><span>${full.length ? `${APPS[full[0][1]][0]} ${rs(full[0][0])}` : 'Compare'} ›</span>`;
-  $('bar').hidden = !state.items.length || $('home').hidden;
+  const count = inBasket.reduce((t, i) => t + i.qty, 0);
+  $('bar').innerHTML = `<span>🛒 ${count} in basket</span><span>${full.length ? `${APPS[full[0][1]][0]} ${rs(full[0][0])}` : 'Compare'} ›</span>`;
+  $('bar').hidden = !inBasket.length || $('home').hidden;
 }
 function show(tab) {
   ['home','compare','settings'].forEach(t => $(t).hidden = t !== tab);
   document.querySelectorAll('nav [data-tab]').forEach(b => b.toggleAttribute('aria-current', false));
   document.querySelector(`nav [data-tab="${tab}"]`).setAttribute('aria-current', 'page');
-  $('q').hidden = tab !== 'home';
+  $('q').hidden = $('tabs').hidden = tab !== 'home';
   renderHome(); scrollTo(0, 0);
 }
 function renderEdit() {
@@ -299,10 +330,10 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.tab) show(d.tab);
   else if ('new' in d) { $('cat').value = filter || ''; $('newitem').showModal(); }
-  else if (d.cat) { filter = filter === d.cat ? '' : d.cat; $('q').value = ''; renderHome(); }
+  else if (d.cat !== undefined) { filter = d.cat; $('q').value = ''; renderHome(); scrollTo(0, 0); }
   else if ('close' in d) b.closest('dialog').close();
   else if (d.edit) { editing = +d.edit; renderEdit(); $('sheet').showModal(); }
-  else if (d.step) { const it = state.items[d.step]; it.qty = Math.max(1, it.qty + +d.d); save(); render(); }
+  else if (d.step) { const it = state.items[d.step]; it.qty = Math.max(0, it.qty + +d.d); save(); render(); }
   else if (d.del && confirm('Remove this item?')) { state.items.splice(+d.del, 1); $('sheet').close(); save(); render(); }
 });
 $('cat').innerHTML = '<option value="">Category: automatic</option>' + CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
